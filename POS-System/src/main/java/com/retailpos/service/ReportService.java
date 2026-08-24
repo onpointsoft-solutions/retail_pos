@@ -188,9 +188,9 @@ public class ReportService {
     public Map<String, Object> getInventoryValuationReport() throws Exception {
         Map<String, Object> report = new LinkedHashMap<>();
         List<Map<String, Object>> items = new ArrayList<>();
-        String sql = "SELECT p.name, p.sku, p.buying_price, p.selling_price, p.current_stock, " +
-            "(p.buying_price * p.current_stock) as cost_value, " +
-            "(p.selling_price * p.current_stock) as sell_value FROM products " +
+        String sql = "SELECT name, sku, buying_price, selling_price, current_stock, " +
+            "(buying_price * current_stock) as cost_value, " +
+            "(selling_price * current_stock) as sell_value FROM products " +
             "WHERE status='active' AND sync_status!='DELETED' AND deleted_at IS NULL ORDER BY cost_value DESC";
         double totalCost = 0, totalSell = 0;
         try (Connection c = DatabaseManager.getConnection();
@@ -580,5 +580,237 @@ public class ReportService {
         entries.sort(Map.Entry.comparingByKey());
         map.clear();
         entries.forEach(e -> map.put(e.getKey(), e.getValue()));
+    }
+
+    // ═══════════════════════════════════════════════════════════════════════
+    //  INNOVATIVE FEATURE QUERIES
+    // ═══════════════════════════════════════════════════════════════════════
+
+    /**
+     * Sales Demand Heatmap.
+     * Returns int[7][24] where [dayOfWeek][hour] = completed transaction count.
+     * dayOfWeek: 0=Sunday … 6=Saturday (SQLite strftime('%w') convention).
+     */
+    public int[][] getSalesHeatmap(int daysBack) throws Exception {
+        int[][] grid = new int[7][24];
+        LocalDateTime since = LocalDate.now().minusDays(Math.max(0, daysBack - 1)).atStartOfDay();
+        String sql =
+            "SELECT CAST(strftime('%w', created_at) AS INTEGER) as dow, " +
+            "       CAST(strftime('%H', created_at) AS INTEGER) as hr,  " +
+            "       COUNT(*) as cnt " +
+            "FROM sales " +
+            "WHERE status='COMPLETED' AND created_at >= ? " +
+            "GROUP BY dow, hr";
+        try (Connection c = DatabaseManager.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, since.toString());
+            ResultSet r = ps.executeQuery();
+            while (r.next()) {
+                int dow = r.getInt("dow");
+                int hr  = r.getInt("hr");
+                if (dow >= 0 && dow < 7 && hr >= 0 && hr < 24)
+                    grid[dow][hr] = r.getInt("cnt");
+            }
+        }
+        return grid;
+    }
+
+    /**
+     * Customer Spending DNA.
+     * Analyses a single customer's purchase history.
+     *
+     * Map keys: top_products (List&lt;Map&gt; name+qty), preferred_payment,
+     *           avg_basket, visit_count, avg_days_between, last_visit,
+     *           days_since_last, churn_risk (boolean), total_spend.
+     */
+    public Map<String, Object> getCustomerDNA(String customerId) throws Exception {
+        Map<String, Object> dna = new LinkedHashMap<>();
+
+        try (Connection c = DatabaseManager.getConnection()) {
+
+            // Visit stats
+            String statSql =
+                "SELECT COUNT(*) as cnt, " +
+                "       COALESCE(AVG(grand_total),0) as avg_basket, " +
+                "       COALESCE(SUM(grand_total),0) as total_spend, " +
+                "       MAX(created_at) as last_visit " +
+                "FROM sales WHERE status='COMPLETED' AND customer_id=?";
+            try (PreparedStatement ps = c.prepareStatement(statSql)) {
+                ps.setString(1, customerId);
+                ResultSet r = ps.executeQuery();
+                if (r.next()) {
+                    int cnt = r.getInt("cnt");
+                    dna.put("visit_count",  cnt);
+                    dna.put("avg_basket",   r.getDouble("avg_basket"));
+                    dna.put("total_spend",  r.getDouble("total_spend"));
+                    String last = r.getString("last_visit");
+                    if (last != null && !last.isBlank()) {
+                        LocalDateTime lv = LocalDateTime.parse(last);
+                        dna.put("last_visit",
+                            lv.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy")));
+                        long ds = java.time.temporal.ChronoUnit.DAYS.between(
+                            lv.toLocalDate(), LocalDate.now());
+                        dna.put("days_since_last", ds);
+                    } else {
+                        dna.put("last_visit", "Never"); dna.put("days_since_last", 0L);
+                    }
+                } else {
+                    dna.put("visit_count", 0); dna.put("avg_basket", 0.0);
+                    dna.put("total_spend", 0.0); dna.put("last_visit", "Never");
+                    dna.put("days_since_last", 0L);
+                }
+            }
+
+            // Average days between visits
+            double avgGap = 0;
+            int vc = (int) dna.get("visit_count");
+            if (vc >= 2) {
+                String dateSql =
+                    "SELECT created_at FROM sales " +
+                    "WHERE status='COMPLETED' AND customer_id=? ORDER BY created_at ASC";
+                try (PreparedStatement ps = c.prepareStatement(dateSql)) {
+                    ps.setString(1, customerId);
+                    ResultSet r = ps.executeQuery();
+                    List<LocalDate> dates = new ArrayList<>();
+                    while (r.next()) {
+                        String dt = r.getString("created_at");
+                        if (dt != null) dates.add(LocalDateTime.parse(dt).toLocalDate());
+                    }
+                    if (dates.size() >= 2) {
+                        long total = 0;
+                        for (int i = 1; i < dates.size(); i++)
+                            total += java.time.temporal.ChronoUnit.DAYS.between(dates.get(i-1), dates.get(i));
+                        avgGap = (double) total / (dates.size() - 1);
+                    }
+                }
+            }
+            dna.put("avg_days_between", avgGap);
+
+            long daysSince = (long) dna.get("days_since_last");
+            double thresh  = Math.max(14.0, avgGap * 2);
+            dna.put("churn_risk", vc > 0 && daysSince > thresh);
+
+            // Top 5 products by quantity
+            String topSql =
+                "SELECT si.product_name, COALESCE(SUM(si.quantity),0) as qty " +
+                "FROM sale_items si JOIN sales s ON si.sale_id=s.id " +
+                "WHERE s.status='COMPLETED' AND s.customer_id=? " +
+                "GROUP BY si.product_name ORDER BY qty DESC LIMIT 5";
+            List<Map<String, Object>> tops = new ArrayList<>();
+            try (PreparedStatement ps = c.prepareStatement(topSql)) {
+                ps.setString(1, customerId);
+                ResultSet r = ps.executeQuery();
+                while (r.next()) {
+                    Map<String, Object> p = new LinkedHashMap<>();
+                    p.put("name", r.getString("product_name"));
+                    p.put("qty",  r.getInt("qty"));
+                    tops.add(p);
+                }
+            }
+            dna.put("top_products", tops);
+
+            // Preferred payment method
+            String paySql =
+                "SELECT payment_method, COUNT(*) as cnt FROM sales " +
+                "WHERE status='COMPLETED' AND customer_id=? " +
+                "GROUP BY payment_method ORDER BY cnt DESC LIMIT 1";
+            try (PreparedStatement ps = c.prepareStatement(paySql)) {
+                ps.setString(1, customerId);
+                ResultSet r = ps.executeQuery();
+                dna.put("preferred_payment", r.next() ? r.getString("payment_method") : "—");
+            }
+        }
+        return dna;
+    }
+
+    /**
+     * Cashier Leaderboard for a given date, ranked by revenue descending.
+     * Each map: cashier_id, cashier_name, sales_count, revenue, avg_basket, units_sold, rank.
+     */
+    public List<Map<String, Object>> getCashierLeaderboard(LocalDate date) throws Exception {
+        LocalDateTime start = date.atStartOfDay();
+        LocalDateTime end   = date.atTime(23, 59, 59);
+        String sql =
+            "SELECT s.cashier_id, s.cashier_name, " +
+            "       COUNT(DISTINCT s.id)           as sales_count, " +
+            "       COALESCE(SUM(s.grand_total),0) as revenue, " +
+            "       COALESCE(AVG(s.grand_total),0) as avg_basket, " +
+            "       COALESCE(SUM(si.quantity),0)   as units_sold " +
+            "FROM sales s " +
+            "LEFT JOIN sale_items si ON si.sale_id=s.id " +
+            "WHERE s.status='COMPLETED' AND s.created_at >= ? AND s.created_at <= ? " +
+            "GROUP BY s.cashier_id " +
+            "ORDER BY revenue DESC";
+        List<Map<String, Object>> result = new ArrayList<>();
+        try (Connection c = DatabaseManager.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, start.toString()); ps.setString(2, end.toString());
+            ResultSet r = ps.executeQuery();
+            int rank = 1;
+            while (r.next()) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("cashier_id",   r.getString("cashier_id"));
+                row.put("cashier_name", r.getString("cashier_name"));
+                row.put("sales_count",  r.getInt("sales_count"));
+                row.put("revenue",      r.getDouble("revenue"));
+                row.put("avg_basket",   r.getDouble("avg_basket"));
+                row.put("units_sold",   r.getInt("units_sold"));
+                row.put("rank",         rank++);
+                result.add(row);
+            }
+        }
+        return result;
+    }
+
+    /**
+     * Dead Stock Products — active products with stock > 0 whose last sale
+     * was more than {@code daysSinceLastSale} days ago (or never sold).
+     *
+     * Each map: product_id, product_name, sku, current_stock, buying_price,
+     *           last_sold, days_since_last_sale, holding_cost, suggested_price.
+     */
+    public List<Map<String, Object>> getDeadStockProducts(int daysSinceLastSale) throws Exception {
+        LocalDateTime threshold = LocalDate.now().minusDays(daysSinceLastSale).atStartOfDay();
+        String sql =
+            "SELECT p.id, p.name, p.sku, p.current_stock, p.buying_price, " +
+            "       MAX(s.created_at) as last_sold " +
+            "FROM products p " +
+            "LEFT JOIN sale_items si ON si.product_id=p.id " +
+            "LEFT JOIN sales s ON s.id=si.sale_id AND s.status='COMPLETED' " +
+            "WHERE p.status='active' AND p.current_stock > 0 " +
+            "GROUP BY p.id " +
+            "HAVING last_sold IS NULL OR last_sold < ? " +
+            "ORDER BY p.current_stock * p.buying_price DESC";
+        List<Map<String, Object>> result = new ArrayList<>();
+        try (Connection c = DatabaseManager.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, threshold.toString());
+            ResultSet r = ps.executeQuery();
+            while (r.next()) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("product_id",   r.getString("id"));
+                row.put("product_name", r.getString("name"));
+                row.put("sku",          r.getString("sku") != null ? r.getString("sku") : "");
+                int    stock = r.getInt("current_stock");
+                double bp    = r.getDouble("buying_price");
+                row.put("current_stock", stock);
+                row.put("buying_price",  bp);
+                String ls = r.getString("last_sold");
+                long daysSince;
+                if (ls != null && !ls.isBlank()) {
+                    LocalDate lsd = LocalDateTime.parse(ls).toLocalDate();
+                    daysSince = java.time.temporal.ChronoUnit.DAYS.between(lsd, LocalDate.now());
+                    row.put("last_sold",
+                        lsd.format(java.time.format.DateTimeFormatter.ofPattern("dd MMM yyyy")));
+                } else {
+                    daysSince = 9999L; row.put("last_sold", "Never");
+                }
+                row.put("days_since_last_sale", daysSince);
+                row.put("holding_cost",   Math.round(stock * bp * 100.0) / 100.0);
+                row.put("suggested_price",Math.round(bp * 1.05 * 100.0)  / 100.0);
+                result.add(row);
+            }
+        }
+        return result;
     }
 }

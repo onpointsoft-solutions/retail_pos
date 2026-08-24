@@ -17,6 +17,7 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
     private JLabel pendingSyncLabel, lowStockLabel, forecastLabel;
     private DefaultTableModel recentSalesModel;
     private DefaultTableModel topProductsModel;
+    private DefaultTableModel miniLeaderModel;   // ← mini leaderboard (innovative feature)
     private TrendChart trendChart;
     private PieChart pieChart;
     private Timer refreshTimer;
@@ -30,6 +31,11 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
         SaleService.getInstance().addListener(this);
         startRefreshTimer();
         loadData();
+        // React to theme switches so backgrounds repaint correctly
+        RetailThemeManager.getInstance().addThemeChangeListener(isDark -> {
+            setBackground(RetailThemeManager.SURFACE);
+            repaint();
+        });
     }
 
     private void build() {
@@ -77,7 +83,26 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
             createSection("Revenue Trend (Last 7 Days)", trendChart),
             createSection("Top Product Revenue Mix", pieChart));
         analytics.setResizeWeight(.58); analytics.setDividerSize(8); analytics.setPreferredSize(new Dimension(0, 200));
-        add(analytics, BorderLayout.SOUTH);
+
+        // ── Mini leaderboard ──────────────────────────────────────────────────
+        String[] ldrCols = {"🏆", "Cashier", "Revenue Today"};
+        miniLeaderModel = new DefaultTableModel(ldrCols, 0) {
+            @Override public boolean isCellEditable(int r, int c) { return false; }
+        };
+        JTable miniLeaderTable = RetailThemeManager.styledTable(miniLeaderModel);
+        miniLeaderTable.setRowHeight(28);
+        miniLeaderTable.getColumnModel().getColumn(0).setPreferredWidth(36);
+        miniLeaderTable.getColumnModel().getColumn(0).setMaxWidth(44);
+        miniLeaderTable.getColumnModel().getColumn(1).setPreferredWidth(160);
+        miniLeaderTable.getColumnModel().getColumn(2).setPreferredWidth(120);
+        JPanel leaderCard = createSection("Today's Top Cashiers", RetailThemeManager.scroll(miniLeaderTable));
+        leaderCard.setPreferredSize(new Dimension(0, 130));
+
+        JPanel southStack = new JPanel(new BorderLayout(0, 6));
+        southStack.setOpaque(false);
+        southStack.add(analytics,   BorderLayout.CENTER);
+        southStack.add(leaderCard,  BorderLayout.SOUTH);
+        add(southStack, BorderLayout.SOUTH);
     }
 
     private JLabel buildMetricCard(JPanel parent, String title, String defaultVal, Color color) {
@@ -185,6 +210,34 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
             double average = trendData.stream().mapToDouble(d -> ((Number) d.getOrDefault("revenue", 0.0)).doubleValue()).average().orElse(0);
             forecastLabel.setText(String.format("KES %.2f", average));
         }
+
+        // Mini leaderboard — top 3 cashiers today
+        new SwingWorker<java.util.List<Map<String, Object>>, Void>() {
+            @Override protected java.util.List<Map<String, Object>> doInBackground() throws Exception {
+                return com.retailpos.service.ReportService.getInstance()
+                    .getCashierLeaderboard(java.time.LocalDate.now());
+            }
+            @Override protected void done() {
+                try {
+                    miniLeaderModel.setRowCount(0);
+                    String[] medals = {"🥇", "🥈", "🥉"};
+                    java.util.List<Map<String, Object>> rows = get();
+                    int limit = Math.min(3, rows.size());
+                    for (int i = 0; i < limit; i++) {
+                        Map<String, Object> r = rows.get(i);
+                        double rev = ((Number) r.getOrDefault("revenue", 0)).doubleValue();
+                        miniLeaderModel.addRow(new Object[]{
+                            medals[i],
+                            r.get("cashier_name"),
+                            String.format("KES %,.2f", rev)
+                        });
+                    }
+                    if (rows.isEmpty()) {
+                        miniLeaderModel.addRow(new Object[]{"—", "No sales yet today", "—"});
+                    }
+                } catch (Exception ignored) {}
+            }
+        }.execute();
     }
 
     @Override

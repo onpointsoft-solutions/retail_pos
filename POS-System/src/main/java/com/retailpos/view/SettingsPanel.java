@@ -244,6 +244,13 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         darkCb.setSelected(settings.isDarkMode());
         darkCb.addActionListener(e -> {
             settings.setDarkMode(darkCb.isSelected());
+            // Persist immediately so the theme is remembered on next launch
+            new SwingWorker<Void, Void>() {
+                @Override protected Void doInBackground() throws Exception {
+                    settingsRepo.save(settings); return null;
+                }
+                @Override protected void done() {}
+            }.execute();
             Window owner = SwingUtilities.getWindowAncestor(SettingsPanel.this);
             RetailThemeManager.getInstance().applyWithOverlay(darkCb.isSelected(), owner);
         });

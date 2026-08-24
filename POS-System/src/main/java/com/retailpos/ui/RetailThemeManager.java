@@ -46,6 +46,7 @@ public class RetailThemeManager {
 
     // Light mode originals, kept so toggling back to light restores exact values
     private static final Color LIGHT_PRIMARY   = new Color(37, 99, 235);
+    private static final Color LIGHT_HEADER_BG = new Color(2,   6,  23);
     private static final Color LIGHT_PRIMARY_DK= new Color(29, 78, 216);
     private static final Color LIGHT_ACCENT    = new Color(16, 185, 129);
     private static final Color LIGHT_DANGER    = new Color(239, 68, 68);
@@ -68,10 +69,63 @@ public class RetailThemeManager {
         return instance;
     }
 
+    // ── Theme-change notification ─────────────────────────────────────────────
+    // Panels that use hardcoded colour constants can register here to get
+    // notified when the theme switches so they can repaint with the new palette.
+
+    @FunctionalInterface
+    public interface ThemeChangeListener {
+        void onThemeChanged(boolean isDark);
+    }
+
+    private final java.util.List<ThemeChangeListener> themeListeners =
+        new java.util.concurrent.CopyOnWriteArrayList<>();
+
+    public void addThemeChangeListener(ThemeChangeListener l)    { themeListeners.add(l);    }
+    public void removeThemeChangeListener(ThemeChangeListener l) { themeListeners.remove(l); }
+
+    private void fireThemeChanged() {
+        for (ThemeChangeListener l : themeListeners) {
+            try { l.onThemeChanged(dark); } catch (Exception ignored) {}
+        }
+    }
+
     /**
-     * Apply theme synchronously (used at startup).
+     * Startup-safe theme apply.
+     * Sets the LAF, palette and UIDefaults.  Does NOT call
+     * {@code updateComponentTreeUI} — at startup no window has been realized
+     * yet so UI delegates are uninitialized and that call would NPE.
+     * Must be called on the EDT (or before any Swing window is shown).
+     */
+    public void applyStartup(boolean dark) {
+        this.dark = dark;
+        try {
+            if (dark) FlatDarkLaf.setup(); else FlatLightLaf.setup();
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        applyPalette(dark);
+        applyUiDefaults();
+        // Do NOT call fireThemeChanged() at startup — no listeners registered yet
+        // and no components to repaint.
+    }
+
+    /**
+     * Live theme switch (dark ↔ light) called AFTER the main window is visible.
+     *
+     * Safe sequence (all on EDT):
+     *   1. Switch LAF + update palette + UIDefaults
+     *   2. updateComponentTreeUI on every displayable window
+     *   3. Re-apply custom colour overrides (applyComponentTheme)
+     *   4. fireThemeChanged() so custom-painted panels repaint themselves
+     *
+     * Never called from a background thread.
      */
     public void apply(boolean dark) {
+        if (!SwingUtilities.isEventDispatchThread()) {
+            SwingUtilities.invokeLater(() -> apply(dark));
+            return;
+        }
         this.dark = dark;
         try {
             if (dark) FlatDarkLaf.setup(); else FlatLightLaf.setup();
@@ -81,18 +135,26 @@ public class RetailThemeManager {
         applyPalette(dark);
         if (customPrimaryHex != null) applyPrimaryColor(customPrimaryHex);
         applyUiDefaults();
+
+        // Rebuild UI delegates for every realized window, then re-apply custom colours.
         for (Window w : Window.getWindows()) {
-            applyComponentTheme(w);
+            if (!w.isDisplayable()) continue;
             SwingUtilities.updateComponentTreeUI(w);
-            w.repaint();
+            applyComponentTheme(w);
+            if (w.isVisible()) w.repaint();
         }
+        fireThemeChanged();
     }
 
     /**
-     * Apply theme with a modern fullscreen overlay spinner.
-     * Call from UI toggle actions so the user sees feedback during the switch.
+     * Shows a brief overlay spinner while switching theme.
+     * Called from the Settings panel dark-mode checkbox.
+     *
+     * The actual theme work runs on the EDT inside a short Timer tick,
+     * giving the overlay window just enough time to appear first.
      */
     public void applyWithOverlay(boolean dark, Window owner) {
+        // Build the overlay entirely on the EDT
         Color spinColor = dark ? new Color(96, 165, 250) : new Color(37, 99, 235);
         Color boxBg     = dark ? new Color(30, 41, 59)   : Color.WHITE;
         Color mutedFg   = dark ? new Color(148, 163, 184) : new Color(100, 116, 139);
@@ -139,10 +201,21 @@ public class RetailThemeManager {
         overlay.setVisible(true);
         spinner.start();
 
-        new SwingWorker<Void, Void>() {
-            @Override protected Void doInBackground() { apply(dark); return null; }
-            @Override protected void done() { spinner.stop(); overlay.dispose(); }
-        }.execute();
+        // Allow the overlay one paint cycle to appear, then do the real switch on
+        // the EDT using a one-shot Timer (delay = 1 tick ≈ 16 ms).
+        // Everything stays on the EDT — no background thread, no threading bugs.
+        Timer doSwitch = new Timer(60, null);
+        doSwitch.setRepeats(false);
+        doSwitch.addActionListener(ev -> {
+            doSwitch.stop();
+            try {
+                apply(dark);   // full safe switch on EDT
+            } finally {
+                spinner.stop();
+                overlay.dispose();
+            }
+        });
+        doSwitch.start();
     }
 
     public boolean isDark() { return dark; }
@@ -199,6 +272,23 @@ public class RetailThemeManager {
         UIManager.put("ScrollBar.width", 12);
         UIManager.put("Component.focusColor", PRIMARY);
 
+        // ── Global foreground / background ─────────────────────────────────────
+        // Explicitly set on every text-bearing component so light mode is never
+        // invisible (near-black TEXT on white/light-grey background).
+        UIManager.put("control",          SURFACE);
+        UIManager.put("info",             CARD_BG);
+        UIManager.put("text",             TEXT);           // AWT text colour key
+        UIManager.put("textText",         TEXT);
+        UIManager.put("textInactiveText", TEXT_MUTED);
+        UIManager.put("Label.foreground", TEXT);
+        UIManager.put("CheckBox.foreground",    TEXT);
+        UIManager.put("RadioButton.foreground", TEXT);
+        UIManager.put("TitledBorder.titleColor",TEXT);
+        UIManager.put("Panel.foreground",       TEXT);
+        UIManager.put("OptionPane.messageForeground", TEXT);
+        UIManager.put("OptionPane.background",  CARD_BG);
+        UIManager.put("OptionPane.foreground",  TEXT);
+
         // ── Tab selection ──────────────────────────────────────────────────────
         UIManager.put("TabbedPane.underlineColor",        PRIMARY);
         UIManager.put("TabbedPane.showTabSeparators",     false);
@@ -235,43 +325,74 @@ public class RetailThemeManager {
         // ── Input fields ───────────────────────────────────────────────────────
         UIManager.put("TextField.background",      fieldBg());
         UIManager.put("TextField.foreground",      TEXT);
+        UIManager.put("TextField.caretForeground", TEXT);
+        UIManager.put("TextField.selectionBackground", selectionBg());
+        UIManager.put("TextField.selectionForeground", selectionFg());
         UIManager.put("PasswordField.background",  fieldBg());
         UIManager.put("PasswordField.foreground",  TEXT);
+        UIManager.put("PasswordField.caretForeground", TEXT);
         UIManager.put("TextArea.background",       fieldBg());
         UIManager.put("TextArea.foreground",       TEXT);
+        UIManager.put("TextArea.caretForeground",  TEXT);
         UIManager.put("ComboBox.background",       fieldBg());
         UIManager.put("ComboBox.foreground",       TEXT);
+        UIManager.put("ComboBox.buttonBackground", fieldBg());
         UIManager.put("Spinner.background",        fieldBg());
         UIManager.put("Spinner.foreground",        TEXT);
+        UIManager.put("FormattedTextField.background", fieldBg());
+        UIManager.put("FormattedTextField.foreground", TEXT);
+
+        // ── Lists / trees ──────────────────────────────────────────────────────
+        UIManager.put("List.background",       CARD_BG);
+        UIManager.put("List.foreground",       TEXT);
+        UIManager.put("List.selectionBackground", selectionBg());
+        UIManager.put("List.selectionForeground", selectionFg());
+        UIManager.put("Tree.background",       CARD_BG);
+        UIManager.put("Tree.foreground",       TEXT);
+        UIManager.put("Tree.selectionBackground", selectionBg());
+        UIManager.put("Tree.selectionForeground", selectionFg());
+
+        // ── Menus ──────────────────────────────────────────────────────────────
+        UIManager.put("Menu.background",       CARD_BG);
+        UIManager.put("Menu.foreground",       TEXT);
+        UIManager.put("MenuBar.background",    SURFACE);
+        UIManager.put("MenuBar.foreground",    TEXT);
+        UIManager.put("MenuItem.background",   CARD_BG);
+        UIManager.put("MenuItem.foreground",   TEXT);
+        UIManager.put("PopupMenu.background",  CARD_BG);
+        UIManager.put("PopupMenu.foreground",  TEXT);
+        UIManager.put("PopupMenu.border",      BorderFactory.createLineBorder(BORDER));
 
         // ── Misc ───────────────────────────────────────────────────────────────
         UIManager.put("ToolTip.background",    CARD_BG);
         UIManager.put("ToolTip.foreground",    TEXT);
         UIManager.put("ToolTip.border",        BorderFactory.createLineBorder(BORDER));
         UIManager.put("Separator.foreground",  BORDER);
-        UIManager.put("Label.foreground",      TEXT);
-        UIManager.put("CheckBox.foreground",   TEXT);
-        UIManager.put("RadioButton.foreground",TEXT);
-        UIManager.put("List.background",       CARD_BG);
-        UIManager.put("List.foreground",       TEXT);
-        UIManager.put("List.selectionBackground", selectionBg());
-        UIManager.put("List.selectionForeground", selectionFg());
-        UIManager.put("Menu.background",       CARD_BG);
-        UIManager.put("Menu.foreground",       TEXT);
-        UIManager.put("MenuBar.background",    SURFACE);
-        UIManager.put("MenuItem.background",   CARD_BG);
-        UIManager.put("MenuItem.foreground",   TEXT);
-        UIManager.put("PopupMenu.background",  CARD_BG);
-        UIManager.put("PopupMenu.border",      BorderFactory.createLineBorder(BORDER));
+        UIManager.put("ProgressBar.foreground",PRIMARY);
+        UIManager.put("ProgressBar.background",dark ? DARK_CARD : new Color(219, 234, 254));
+        UIManager.put("ProgressBar.selectionForeground", dark ? DARK_NAVY : Color.WHITE);
+        UIManager.put("ProgressBar.selectionBackground", TEXT);
+        UIManager.put("FileChooser.background", SURFACE);
+        UIManager.put("FileChooser.foreground", TEXT);
     }
 
     private void applyComponentTheme(Component component) {
         if (component instanceof JDialog dialog) {
             dialog.getContentPane().setBackground(SURFACE);
         } else if (component instanceof JPanel panel) {
-            // Only repaint opaque panels — transparent ones inherit from parent
             if (panel.isOpaque()) {
-                panel.setBackground(panel.getBorder() != null ? CARD_BG : SURFACE);
+                Color bg = panel.getBackground();
+                // Only reset panels that were using a managed palette colour —
+                // never touch panels with intentionally custom colours
+                // (e.g. the dark navy header, the chart panels, the nav rail).
+                if (isManagedBackground(bg)) {
+                    boolean hasLineBorder =
+                        panel.getBorder() instanceof javax.swing.border.LineBorder
+                        || (panel.getBorder() instanceof javax.swing.border.CompoundBorder cb
+                            && (cb.getOutsideBorder() instanceof javax.swing.border.LineBorder
+                            ||  cb.getInsideBorder()  instanceof javax.swing.border.LineBorder));
+                    panel.setBackground(hasLineBorder ? CARD_BG : SURFACE);
+                }
             }
         } else if (component instanceof JScrollPane scrollPane) {
             scrollPane.setBackground(SURFACE);
@@ -285,42 +406,40 @@ public class RetailThemeManager {
             table.setSelectionForeground(selectionFg());
             table.getTableHeader().setBackground(dark ? DARK_HEADER_BG : SURFACE);
             table.getTableHeader().setForeground(TEXT);
-        } else if (component instanceof JPasswordField passwordField) {
-            passwordField.setBackground(fieldBg());
-            passwordField.setForeground(TEXT);
-            passwordField.setCaretColor(TEXT);
-        } else if (component instanceof JTextField textField) {
-            textField.setBackground(fieldBg());
-            textField.setForeground(TEXT);
-            textField.setCaretColor(TEXT);
-            textField.setBorder(BorderFactory.createCompoundBorder(
-                BorderFactory.createLineBorder(BORDER, 1, true), new EmptyBorder(10, 14, 10, 14)));
-        } else if (component instanceof JTextArea textArea) {
-            textArea.setBackground(fieldBg());
-            textArea.setForeground(TEXT);
-            textArea.setCaretColor(TEXT);
-        } else if (component instanceof JComboBox<?> comboBox) {
-            comboBox.setBackground(fieldBg());
-            comboBox.setForeground(TEXT);
-        } else if (component instanceof JSpinner spinner) {
-            spinner.setBackground(fieldBg());
-            spinner.setForeground(TEXT);
-            if (spinner.getEditor() instanceof JSpinner.DefaultEditor editor) {
-                editor.getTextField().setBackground(fieldBg());
-                editor.getTextField().setForeground(TEXT);
-                editor.getTextField().setCaretColor(TEXT);
+        } else if (component instanceof JPasswordField pf) {
+            pf.setBackground(fieldBg());
+            pf.setForeground(TEXT);
+            pf.setCaretColor(TEXT);
+        } else if (component instanceof JTextField tf) {
+            tf.setBackground(fieldBg());
+            tf.setForeground(TEXT);
+            tf.setCaretColor(TEXT);
+            tf.setBorder(BorderFactory.createCompoundBorder(
+                BorderFactory.createLineBorder(BORDER, 1, true),
+                new EmptyBorder(10, 14, 10, 14)));
+        } else if (component instanceof JTextArea ta) {
+            ta.setBackground(fieldBg());
+            ta.setForeground(TEXT);
+            ta.setCaretColor(TEXT);
+        } else if (component instanceof JComboBox<?> cb) {
+            cb.setBackground(fieldBg());
+            cb.setForeground(TEXT);
+        } else if (component instanceof JSpinner sp) {
+            sp.setBackground(fieldBg());
+            sp.setForeground(TEXT);
+            if (sp.getEditor() instanceof JSpinner.DefaultEditor ed) {
+                ed.getTextField().setBackground(fieldBg());
+                ed.getTextField().setForeground(TEXT);
+                ed.getTextField().setCaretColor(TEXT);
             }
-        } else if (component instanceof JCheckBox checkBox) {
-            checkBox.setForeground(TEXT);
-            // Let the checkbox inherit its parent's background rather than forcing SURFACE
-            if (checkBox.getParent() != null) {
-                checkBox.setBackground(checkBox.getParent().getBackground());
-            }
-        } else if (component instanceof JTabbedPane tabbedPane) {
-            tabbedPane.setBackground(SURFACE);
-            tabbedPane.setForeground(TEXT);
+        } else if (component instanceof JCheckBox cb) {
+            cb.setForeground(TEXT);
+            if (cb.getParent() != null && isManagedBackground(cb.getParent().getBackground()))
+                cb.setBackground(cb.getParent().getBackground());
+        } else if (component instanceof JTabbedPane tp) {
+            tp.setBackground(SURFACE);
+            tp.setForeground(TEXT);
         } else if (component instanceof JButton btn) {
-            // Re-apply colours for factory-built buttons based on their current bg hue
             Color bg = btn.getBackground();
             if (bg != null) {
                 if (isColorClose(bg, LIGHT_PRIMARY) || isColorClose(bg, DARK_PRIMARY)) {
@@ -332,19 +451,31 @@ public class RetailThemeManager {
                 } else if (isColorClose(bg, LIGHT_DANGER) || isColorClose(bg, DARK_DANGER)) {
                     btn.setBackground(DANGER);
                     btn.setForeground(dark ? DARK_NAVY : Color.WHITE);
-                } else {
-                    // secondary button
+                } else if (isManagedBackground(bg) || bg.equals(Color.WHITE)) {
                     btn.setBackground(CARD_BG);
                     btn.setForeground(TEXT);
                 }
             }
-        } else if (component instanceof JLabel label && isManagedLabelColor(label.getForeground())) {
-            label.setForeground(label.getFont().isBold() ? TEXT : TEXT_MUTED);
+        } else if (component instanceof JLabel label) {
+            if (isManagedLabelColor(label.getForeground()))
+                label.setForeground(label.getFont().isBold() ? TEXT : TEXT_MUTED);
         }
 
         if (component instanceof Container container) {
-            for (Component child : container.getComponents()) applyComponentTheme(child);
+            for (Component child : container.getComponents())
+                applyComponentTheme(child);
         }
+    }
+
+    /** True when bg is one of the managed palette surface/card colours from either theme.
+     *  Public so MainFrame.refreshAllPanelBackgrounds can use it. */
+    public static boolean isManagedBackground(Color bg) {
+        if (bg == null) return false;
+        if (bg.equals(LIGHT_SURFACE) || bg.equals(Color.WHITE))           return true; // light
+        if (bg.equals(DARK_SURFACE)  || bg.equals(DARK_CARD))             return true; // dark
+        // Also catch the current live values in case they've already been updated once
+        if (bg.equals(SURFACE) || bg.equals(CARD_BG))                     return true;
+        return false;
     }
 
     // ── Button factory ────────────────────────────────────────────────────────

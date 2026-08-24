@@ -39,6 +39,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
     private MarketBasketPanel  basketPanel;
     private DonutChart         categoryDonut;
     private SparkLineChart     sparkLine;
+    private DemandHeatmapChart demandHeatmap;   // ← Demand Heatmap (innovative feature)
 
     private JLabel statusLabel;
     private final ReportService   reportSvc   = ReportService.getInstance();
@@ -96,6 +97,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
         basketPanel   = new MarketBasketPanel();
         categoryDonut = new DonutChart();
         sparkLine     = new SparkLineChart();
+        demandHeatmap = new DemandHeatmapChart();
 
         // ── Top row: bar chart (fills width) + donut sidebar ─────────────────
         JPanel topRow = new JPanel(new BorderLayout(8, 0));
@@ -146,6 +148,18 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
         basketTab.add(basketSplit, BorderLayout.CENTER);
         bottomTabs.addTab("Market Basket — Products Bought Together",
             Icons.get("products", 14), basketTab);
+
+        // ── Demand Heatmap tab ────────────────────────────────────────────────
+        JPanel heatmapTab = new JPanel(new BorderLayout(0, 4));
+        heatmapTab.setBackground(RetailThemeManager.SURFACE);
+        heatmapTab.setBorder(new EmptyBorder(6, 8, 6, 8));
+        JLabel heatmapHint = new JLabel(
+            "Colour intensity = transaction volume. Darker blue = busier. Click Analyse to load.");
+        heatmapHint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        heatmapHint.setForeground(RetailThemeManager.TEXT_MUTED);
+        heatmapTab.add(heatmapHint,    BorderLayout.NORTH);
+        heatmapTab.add(demandHeatmap,  BorderLayout.CENTER);
+        bottomTabs.addTab("Demand Heatmap", Icons.get("reports", 14), heatmapTab);
 
         // ── Spark line strip ─────────────────────────────────────────────────
         JPanel sparkCard = titled("Daily Revenue & Profit Trend", sparkLine);
@@ -217,6 +231,8 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
                 data.put("basket",   reportSvc.getMarketBasketAnalysis(from, to, 40));
                 data.put("breakdown",reportSvc.getRevenueBreakdown(from, to, 8));
                 data.put("daily",    reportSvc.getDailyTrend(from, to));
+                int daysBack = (int) java.time.temporal.ChronoUnit.DAYS.between(from, to) + 1;
+                data.put("heatmap",  reportSvc.getSalesHeatmap(daysBack));
                 return data;
             }
             @SuppressWarnings("unchecked")
@@ -230,6 +246,8 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
                     Map<String,Object> bd = (Map<String,Object>) data.get("breakdown");
                     categoryDonut.setData((List<Map<String,Object>>) bd.get("categories"));
                     sparkLine.setData((List<Map<String,Object>>) data.get("daily"));
+                    int[][] hm = (int[][]) data.get("heatmap");
+                    if (hm != null) demandHeatmap.setData(hm);
                     Map<String,Object> pl = (Map<String,Object>) data.get("pl");
                     double net = ((Number) pl.getOrDefault("net_profit", 0)).doubleValue();
                     double rev = ((Number) pl.getOrDefault("net_revenue", 0)).doubleValue();
@@ -1256,5 +1274,149 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
         l.setFont(new Font("Segoe UI", Font.BOLD, 12));
         l.setForeground(RetailThemeManager.TEXT_MUTED);
         return l;
+    }
+
+    // ═════════════════════════════════════════════════════════════════════════
+    //  DEMAND HEATMAP — 7 days × 24 hours grid, coloured by transaction count
+    // ═════════════════════════════════════════════════════════════════════════
+
+    static class DemandHeatmapChart extends JPanel {
+
+        private static final String[] DAY_LABELS = {"Sun","Mon","Tue","Wed","Thu","Fri","Sat"};
+        private int[][] data = new int[7][24];
+        private String hoveredTooltip = null;
+
+        DemandHeatmapChart() {
+            setOpaque(false);
+            setPreferredSize(new Dimension(0, 520));
+            setToolTipText(""); // enable tooltips
+            addMouseMotionListener(new java.awt.event.MouseMotionAdapter() {
+                @Override
+                public void mouseMoved(java.awt.event.MouseEvent e) {
+                    hoveredTooltip = computeTooltip(e.getX(), e.getY());
+                    setToolTipText(hoveredTooltip);
+                    repaint();
+                }
+            });
+        }
+
+        public void setData(int[][] data) {
+            this.data = data != null ? data : new int[7][24];
+            repaint();
+        }
+
+        @Override
+        protected void paintComponent(Graphics g) {
+            super.paintComponent(g);
+            Graphics2D g2 = (Graphics2D) g.create();
+            g2.setRenderingHint(RenderingHints.KEY_ANTIALIASING, RenderingHints.VALUE_ANTIALIAS_ON);
+            g2.setRenderingHint(RenderingHints.KEY_TEXT_ANTIALIASING, RenderingHints.VALUE_TEXT_ANTIALIAS_ON);
+
+            int leftPad  = 38; // space for hour labels
+            int topPad   = 28; // space for day labels
+            int rightPad = 12;
+            int botPad   = 8;
+
+            int gridW = getWidth()  - leftPad - rightPad;
+            int gridH = getHeight() - topPad  - botPad;
+            int cellW = gridW / 7;
+            int cellH = gridH / 24;
+
+            // Find max value for normalisation
+            int maxVal = 1;
+            for (int[] row : data) for (int v : row) if (v > maxVal) maxVal = v;
+
+            Font small = new Font("Segoe UI", Font.PLAIN, 10);
+            g2.setFont(small);
+            FontMetrics fm = g2.getFontMetrics(small);
+
+            // Day headers (columns)
+            for (int d = 0; d < 7; d++) {
+                String lbl = DAY_LABELS[d];
+                int x = leftPad + d * cellW + (cellW - fm.stringWidth(lbl)) / 2;
+                g2.setColor(RetailThemeManager.TEXT_MUTED != null
+                    ? RetailThemeManager.TEXT_MUTED : Color.GRAY);
+                g2.drawString(lbl, x, topPad - 6);
+            }
+
+            // Hour labels (rows) + cells
+            for (int hr = 0; hr < 24; hr++) {
+                String hrLbl = String.format("%02d", hr);
+                int y = topPad + hr * cellH;
+                g2.setColor(RetailThemeManager.TEXT_MUTED != null
+                    ? RetailThemeManager.TEXT_MUTED : Color.GRAY);
+                g2.drawString(hrLbl, leftPad - fm.stringWidth(hrLbl) - 4,
+                    y + cellH / 2 + fm.getAscent() / 2 - 1);
+
+                for (int d = 0; d < 7; d++) {
+                    int v = data[d][hr];
+                    float intensity = (float) v / maxVal;
+                    // Interpolate: light ice-blue (240,248,255) → deep blue (13,71,161)
+                    int r = (int) (240 - intensity * (240 - 13));
+                    int gv = (int) (248 - intensity * (248 - 71));
+                    int b  = (int) (255 - intensity * (255 - 161));
+                    Color cellColor = new Color(
+                        Math.max(0, Math.min(255, r)),
+                        Math.max(0, Math.min(255, gv)),
+                        Math.max(0, Math.min(255, b)));
+
+                    int cx = leftPad + d * cellW + 1;
+                    int cy = y + 1;
+                    int cw = cellW - 2;
+                    int ch = cellH - 2;
+
+                    g2.setColor(cellColor);
+                    g2.fillRoundRect(cx, cy, cw, ch, 4, 4);
+
+                    // Cell border
+                    g2.setColor(new Color(200, 210, 230, 80));
+                    g2.drawRoundRect(cx, cy, cw, ch, 4, 4);
+
+                    // Value label inside cell if it fits
+                    if (v > 0 && cellH >= 14) {
+                        String val = String.valueOf(v);
+                        int tx = cx + (cw - fm.stringWidth(val)) / 2;
+                        int ty = cy + (ch + fm.getAscent()) / 2 - 1;
+                        g2.setColor(intensity > 0.55f ? Color.WHITE : new Color(30, 30, 80));
+                        g2.drawString(val, tx, ty);
+                    }
+                }
+            }
+
+            // Colour legend strip
+            int legendX = leftPad;
+            int legendY = getHeight() - botPad - 12;
+            int legendW = gridW;
+            g2.setFont(new Font("Segoe UI", Font.PLAIN, 9));
+            g2.setColor(RetailThemeManager.TEXT_MUTED != null
+                ? RetailThemeManager.TEXT_MUTED : Color.GRAY);
+            g2.drawString("Low", legendX, legendY + 9);
+            g2.drawString("High", legendX + legendW - 24, legendY + 9);
+            for (int i = 0; i < legendW - 50; i++) {
+                float t = (float) i / (legendW - 50);
+                int rr = (int)(240 - t*(240-13));
+                int gg = (int)(248 - t*(248-71));
+                int bb = (int)(255 - t*(255-161));
+                g2.setColor(new Color(Math.max(0,Math.min(255,rr)),
+                    Math.max(0,Math.min(255,gg)), Math.max(0,Math.min(255,bb))));
+                g2.fillRect(legendX + 22 + i, legendY, 1, 10);
+            }
+
+            g2.dispose();
+        }
+
+        private String computeTooltip(int mx, int my) {
+            int leftPad = 38, topPad = 28, rightPad = 12, botPad = 8;
+            int gridW = getWidth()  - leftPad - rightPad;
+            int gridH = getHeight() - topPad  - botPad;
+            int cellW = gridW / 7;
+            int cellH = gridH / 24;
+            int d  = (mx - leftPad) / cellW;
+            int hr = (my - topPad)  / cellH;
+            if (d < 0 || d >= 7 || hr < 0 || hr >= 24) return null;
+            int v = data[d][hr];
+            return String.format("<html><b>%s %02d:00–%02d:00</b><br>%d transaction%s</html>",
+                DAY_LABELS[d], hr, hr + 1, v, v == 1 ? "" : "s");
+        }
     }
 }

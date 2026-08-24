@@ -1,11 +1,13 @@
 package com.retailpos.view;
 
 import com.retailpos.model.AppSettings;
+import com.retailpos.model.User;
 import com.retailpos.repository.SettingsRepository;
 import com.retailpos.service.AuthService;
 import com.retailpos.service.LicenseService;
 import com.retailpos.sync.SyncService;
 import com.retailpos.ui.AnimatedTabHost;
+import com.retailpos.ui.CollapsibleNavPanel;
 import com.retailpos.ui.Icons;
 import com.retailpos.ui.Refreshable;
 import com.retailpos.ui.RetailThemeManager;
@@ -35,10 +37,10 @@ public class MainFrame extends JFrame {
     private JLabel statusPanelLabel;     // current panel description
 
     // ── core UI ───────────────────────────────────────────────────────────────
-    private JTabbedPane    tabs;
-    private AnimatedTabHost tabHost;     // wires animation onto tabs
-    private SalesPanel     salesPanel;
-    private AppSettings    settings;
+    private JPanel              contentHost;    // CardLayout panel — holds all tab panels
+    private CollapsibleNavPanel navPanel;       // collapsible left nav rail
+    private SalesPanel          salesPanel;
+    private AppSettings         settings;
 
     // ── smart refresh ─────────────────────────────────────────────────────────
     /** Single shared timer; ticks every second and decides which panel to refresh. */
@@ -91,40 +93,79 @@ public class MainFrame extends JFrame {
         root.setBackground(RetailThemeManager.SURFACE);
         root.add(buildHeader(), BorderLayout.NORTH);
 
-        // ── tabs ──────────────────────────────────────────────────────────────
-        tabs = new JTabbedPane(JTabbedPane.LEFT);
-        tabs.putClientProperty("JTabbedPane.tabAreaAlignment", "fill");
-        tabs.setFont(new Font("Segoe UI", Font.BOLD, 13));
-        tabs.setTabLayoutPolicy(JTabbedPane.SCROLL_TAB_LAYOUT);
+        // ── Content host (CardLayout) ─────────────────────────────────────────
+        contentHost = new JPanel(new CardLayout());
+        contentHost.setBackground(RetailThemeManager.SURFACE);
+
+        // ── Collapsible nav rail ──────────────────────────────────────────────
+        navPanel = new CollapsibleNavPanel(contentHost);
 
         salesPanel = new SalesPanel();
-        tabs.addTab("Sales", Icons.get("cart", 18), salesPanel, "F2 — Sales screen");
+        navPanel.addItem("Sales",     Icons.get("cart",      22), salesPanel);  // always visible
 
         if (AuthService.getInstance().isAdmin()) {
-            tabs.addTab("Dashboard",  Icons.get("dashboard",  18), new DashboardPanel());
-            tabs.addTab("Products",   Icons.get("products",   18), new ProductsPanel());
-            tabs.addTab("Suppliers",  Icons.get("purchases",  18), new SuppliersPanel());
-            tabs.addTab("Customers",  Icons.get("customers",  18), new CustomersPanel());
-            tabs.addTab("Inventory",  Icons.get("inventory",  18), new InventoryPanel());
-            tabs.addTab("Purchases",  Icons.get("purchases",  18), new PurchasesPanel());
-            tabs.addTab("Services",   Icons.get("services",   18), new ServicesPanel());
-            tabs.addTab("Analytics",  Icons.get("reports",    18), new AnalyticsPanel());
-            tabs.addTab("Reports",    Icons.get("reports",    18), new ReportsPanel());
-            tabs.addTab("Settings",   Icons.get("settings",   18), new SettingsPanel());
+            // Admin sees everything — pass null (no permission guard needed)
+            navPanel.addItem("Dashboard",    Icons.get("dashboard",  22), new DashboardPanel(),    null);
+            navPanel.addItem("Products",     Icons.get("products",   22), new ProductsPanel(),     null);
+            navPanel.addItem("Suppliers",    Icons.get("purchases",  22), new SuppliersPanel(),    null);
+            navPanel.addItem("Customers",    Icons.get("customers",  22), new CustomersPanel(),    null);
+            navPanel.addItem("Inventory",    Icons.get("inventory",  22), new InventoryPanel(),    null);
+            navPanel.addItem("Purchases",    Icons.get("purchases",  22), new PurchasesPanel(),    null);
+            navPanel.addItem("Services",     Icons.get("services",   22), new ServicesPanel(),     null);
+            navPanel.addSeparator();
+            navPanel.addItem("Analytics",    Icons.get("reports",    22), new AnalyticsPanel(),    null);
+            navPanel.addItem("Reports",      Icons.get("reports",    22), new ReportsPanel(),      null);
+            navPanel.addItem("Gamification", Icons.get("reports",    22), new GamificationPanel(), null);
+            navPanel.addSeparator();
+            navPanel.addItem("Settings",     Icons.get("settings",   22), new SettingsPanel(),     null);
         } else {
-            tabs.addTab("Customers",  Icons.get("customers",  18), new CustomersPanel());
+            // Non-admin: show items conditionally based on permissions
+            navPanel.addItem("Dashboard",    Icons.get("dashboard",  22), new DashboardPanel(),
+                User.PERM_VIEW_DASHBOARD);
+            navPanel.addItem("Products",     Icons.get("products",   22), new ProductsPanel(),
+                User.PERM_MANAGE_PRODUCTS);
+            navPanel.addItem("Suppliers",    Icons.get("purchases",  22), new SuppliersPanel(),
+                User.PERM_MANAGE_SUPPLIERS);
+            navPanel.addItem("Customers",    Icons.get("customers",  22), new CustomersPanel(),
+                User.PERM_MANAGE_CUSTOMERS);
+            navPanel.addItem("Inventory",    Icons.get("inventory",  22), new InventoryPanel(),
+                User.PERM_MANAGE_INVENTORY);
+            navPanel.addItem("Purchases",    Icons.get("purchases",  22), new PurchasesPanel(),
+                User.PERM_MANAGE_PURCHASES);
+            navPanel.addItem("Services",     Icons.get("services",   22), new ServicesPanel(),
+                User.PERM_MANAGE_SERVICES);
+            navPanel.addItem("Analytics",    Icons.get("reports",    22), new AnalyticsPanel(),
+                User.PERM_VIEW_ANALYTICS);
+            navPanel.addItem("Reports",      Icons.get("reports",    22), new ReportsPanel(),
+                User.PERM_VIEW_REPORTS);
+            navPanel.addItem("Gamification", Icons.get("reports",    22), new GamificationPanel(),
+                User.PERM_VIEW_GAMIFICATION);
         }
 
-        // Attach animation host — installs change listener for slide/fade
-        tabHost = new AnimatedTabHost(tabs);
+        // React to theme changes: refresh the content host background and all
+        // child panels so none are left with stale dark/light backgrounds
+        RetailThemeManager.getInstance().addThemeChangeListener(isDark -> {
+            contentHost.setBackground(RetailThemeManager.SURFACE);
+            refreshAllPanelBackgrounds(contentHost);
+        });
 
-        // Update status bar description + reset refresh counter on tab change
-        tabs.addChangeListener(e -> {
+        // Update status bar when nav selection changes
+        navPanel.addSelectionListener((index, title) -> {
             secondsSinceRefresh = 0;
             updatePanelLabel();
         });
 
-        root.add(tabs, BorderLayout.CENTER);
+        // Ctrl+\ keyboard shortcut to toggle collapse
+        KeyStroke ctrlBackslash = KeyStroke.getKeyStroke(KeyEvent.VK_BACK_SLASH, InputEvent.CTRL_DOWN_MASK);
+        getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(ctrlBackslash, "toggleNav");
+        getRootPane().getActionMap().put("toggleNav", new AbstractAction() {
+            @Override public void actionPerformed(ActionEvent e) {
+                navPanel.setCollapsed(!navPanel.isCollapsed());
+            }
+        });
+
+        root.add(navPanel,    BorderLayout.WEST);
+        root.add(contentHost, BorderLayout.CENTER);
         root.add(buildStatusBar(), BorderLayout.SOUTH);
 
         setContentPane(root);
@@ -132,23 +173,48 @@ public class MainFrame extends JFrame {
         updatePanelLabel();
     }
 
+    /** Returns the currently visible content panel from the nav. */
+    private Component getActivePanel() {
+        // The active panel is the visible component inside contentHost
+        for (Component c : contentHost.getComponents())
+            if (c.isVisible()) return c;
+        return null;
+    }
+
+    /**
+     * Recursively resets opaque JPanel backgrounds to the current
+     * SURFACE / CARD_BG values after a theme switch so no panel
+     * is left showing a stale dark or light background colour.
+     */
+    private void refreshAllPanelBackgrounds(Container root) {
+        for (Component c : root.getComponents()) {
+            if (c instanceof JPanel p && p.isOpaque()) {
+                Color bg = p.getBackground();
+                if (RetailThemeManager.isManagedBackground(bg)) {
+                    boolean hasLineBorder =
+                        p.getBorder() instanceof javax.swing.border.LineBorder
+                        || (p.getBorder() instanceof javax.swing.border.CompoundBorder cb
+                            && (cb.getOutsideBorder() instanceof javax.swing.border.LineBorder
+                            ||  cb.getInsideBorder()  instanceof javax.swing.border.LineBorder));
+                    p.setBackground(hasLineBorder
+                        ? RetailThemeManager.CARD_BG
+                        : RetailThemeManager.SURFACE);
+                }
+            }
+            if (c instanceof Container child) refreshAllPanelBackgrounds(child);
+        }
+    }
+
     // ═════════════════════════════════════════════════════════════════════════
     //  Smart auto-refresh
     // ═════════════════════════════════════════════════════════════════════════
 
-    /**
-     * Ticks every second.  Each tick:
-     * - increments the "stale" counter for the visible panel.
-     * - when that counter reaches the panel's requested interval, calls
-     *   {@link Refreshable#refreshData()} and resets the counter.
-     * - updates the "last refreshed" label in the status bar.
-     */
     private void startSmartRefreshTimer() {
         smartRefreshTimer = new Timer(1000, e -> {
             secondsSinceRefresh++;
             updateRefreshLabel();
 
-            Component panel = tabs.getSelectedComponent();
+            Component panel = getActivePanel();
             if (!(panel instanceof Refreshable r)) return;
             int interval = r.getRefreshIntervalSeconds();
             if (interval > 0 && secondsSinceRefresh >= interval) {
@@ -161,9 +227,8 @@ public class MainFrame extends JFrame {
         smartRefreshTimer.start();
     }
 
-    /** Refresh only the currently visible panel immediately (called after sync). */
     private void refreshVisiblePanel() {
-        Component panel = tabs.getSelectedComponent();
+        Component panel = getActivePanel();
         if (panel instanceof Refreshable r) {
             SwingUtilities.invokeLater(r::refreshData);
             secondsSinceRefresh = 0;
@@ -171,10 +236,8 @@ public class MainFrame extends JFrame {
         }
     }
 
-    /** Refresh all panels that implement Refreshable (called on full sync completion). */
     private void refreshAllPanels() {
-        for (int i = 0; i < tabs.getTabCount(); i++) {
-            Component panel = tabs.getComponentAt(i);
+        for (Component panel : contentHost.getComponents()) {
             if (panel instanceof Refreshable r && r.getRefreshIntervalSeconds() > 0) {
                 SwingUtilities.invokeLater(r::refreshData);
             }
@@ -196,7 +259,7 @@ public class MainFrame extends JFrame {
             statusRefreshLabel.setForeground(RetailThemeManager.TEXT_MUTED);
             return;
         }
-        Component panel = tabs.getSelectedComponent();
+        Component panel = getActivePanel();
         int interval = panel instanceof Refreshable r ? r.getRefreshIntervalSeconds() : 0;
 
         if (interval == 0) {
@@ -215,7 +278,7 @@ public class MainFrame extends JFrame {
 
     private void updatePanelLabel() {
         if (statusPanelLabel == null) return;
-        Component panel = tabs.getSelectedComponent();
+        Component panel = getActivePanel();
         String desc = panel instanceof Refreshable r ? r.getPanelDescription() : "";
         statusPanelLabel.setText(desc.isEmpty() ? "" : "  |  " + desc);
     }
@@ -466,11 +529,12 @@ public class MainFrame extends JFrame {
     }
 
     private void registerGlobalShortcuts() {
+        // F2 → jump to Sales
         KeyStroke f2 = KeyStroke.getKeyStroke(KeyEvent.VK_F2, 0);
         getRootPane().getInputMap(JComponent.WHEN_IN_FOCUSED_WINDOW).put(f2, "sales");
         getRootPane().getActionMap().put("sales", new AbstractAction() {
             @Override public void actionPerformed(ActionEvent e) {
-                tabs.setSelectedIndex(0);
+                navPanel.selectIndex(0);
                 salesPanel.focusSearch();
             }
         });

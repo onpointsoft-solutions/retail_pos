@@ -68,4 +68,21 @@ public class AppSettings {
     public String getLastSuccessfulSync() { return lastSuccessfulSync; }
     public void setLastSuccessfulSync(String lastSuccessfulSync) { this.lastSuccessfulSync = lastSuccessfulSync; }
     public int getCharsPerLine() { return paperWidth == 58 ? 32 : 48; }
+
+    // ── Gamification: per-cashier daily revenue targets ───────────────────────
+    /** Maps cashier_id → daily revenue target (KES). Serialised by Gson. */
+    private java.util.Map<String, Double> cashierTargets = new java.util.HashMap<>();
+
+    public java.util.Map<String, Double> getCashierTargets() {
+        if (cashierTargets == null) cashierTargets = new java.util.HashMap<>();
+        return cashierTargets;
+    }
+    public void setCashierTargets(java.util.Map<String, Double> cashierTargets) {
+        this.cashierTargets = cashierTargets;
+    }
+    /** Returns this cashier's daily target, defaulting to KES 5 000. */
+    public double getCashierTarget(String cashierId) {
+        if (cashierTargets == null || cashierId == null) return 5000.0;
+        return cashierTargets.getOrDefault(cashierId, 5000.0);
+    }
 }
