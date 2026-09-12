@@ -13,8 +13,8 @@ public class SupplierRepository {
         s.setId(r.getString("id")); s.setName(r.getString("name")); s.setPhone(r.getString("phone"));
         s.setEmail(r.getString("email")); s.setAddress(r.getString("address")); s.setBalance(r.getDouble("balance"));
         s.setSyncStatus(r.getString("sync_status"));
-        String ca = r.getString("created_at"); if (ca != null) s.setCreatedAt(LocalDateTime.parse(ca));
-        String ua = r.getString("updated_at"); if (ua != null) s.setUpdatedAt(LocalDateTime.parse(ua));
+        String ca = r.getString("created_at"); if (ca != null) s.setCreatedAt(DatabaseManager.parseDateTime(ca));
+        String ua = r.getString("updated_at"); if (ua != null) s.setUpdatedAt(DatabaseManager.parseDateTime(ua));
         return s;
     }
 

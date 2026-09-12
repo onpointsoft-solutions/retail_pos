@@ -5,6 +5,7 @@ import com.zaxxer.hikari.HikariDataSource;
 import java.sql.*;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.UUID;
 
@@ -83,6 +84,66 @@ public class DatabaseManager {
             String escapedPath = backupFile.toAbsolutePath().toString().replace("'", "''");
             statement.execute("VACUUM INTO '" + escapedPath + "'");
         }
+    }
+
+    // ── Robust date-time parsing ──────────────────────────────────────────────
+
+    private static final java.time.format.DateTimeFormatter[] DT_FORMATS = {
+        java.time.format.DateTimeFormatter.ISO_LOCAL_DATE_TIME,           // 2026-08-30T18:46:39 / with fraction
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSSSSSSSS"),
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss.SSS"),
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm:ss"),
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd HH:mm"),
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSSSSSSSS"),
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss.SSS"),
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ss"),
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm"),
+    };
+
+    private static final java.time.format.DateTimeFormatter[] D_FORMATS = {
+        java.time.format.DateTimeFormatter.ISO_LOCAL_DATE,
+        java.time.format.DateTimeFormatter.ofPattern("yyyy-MM-dd"),
+    };
+
+    /**
+     * Parses a SQLite datetime string into a {@link LocalDateTime}.
+     * Handles all formats produced by Python (isoformat with/without fraction),
+     * Java LocalDateTime.toString(), and SQLite datetime() function.
+     * Returns {@code null} if the string is null, blank, or unparseable.
+     */
+    public static LocalDateTime parseDateTime(String s) {
+        if (s == null || s.isBlank()) return null;
+        // Trim trailing whitespace
+        s = s.trim();
+        // Normalise space-separator to T
+        if (s.length() >= 10 && s.charAt(10) == ' ') s = s.substring(0, 10) + 'T' + s.substring(11);
+        for (java.time.format.DateTimeFormatter fmt : DT_FORMATS) {
+            try { return LocalDateTime.parse(s, fmt); } catch (Exception ignored) {}
+        }
+        // Last resort: try just the date part
+        try {
+            LocalDate d = LocalDate.parse(s.substring(0, 10));
+            return d.atStartOfDay();
+        } catch (Exception ignored) {}
+        System.err.println("[DatabaseManager] Cannot parse datetime: " + s);
+        return null;
+    }
+
+    /**
+     * Parses a SQLite date string (or datetime string) into a {@link LocalDate}.
+     * Returns {@code null} if unparseable.
+     */
+    public static LocalDate parseDate(String s) {
+        if (s == null || s.isBlank()) return null;
+        s = s.trim();
+        // If it contains a time component, take just the date part
+        if (s.length() > 10 && (s.charAt(10) == 'T' || s.charAt(10) == ' '))
+            s = s.substring(0, 10);
+        for (java.time.format.DateTimeFormatter fmt : D_FORMATS) {
+            try { return LocalDate.parse(s, fmt); } catch (Exception ignored) {}
+        }
+        System.err.println("[DatabaseManager] Cannot parse date: " + s);
+        return null;
     }
 
     private static void createCategoriesTable(Statement s) throws SQLException {

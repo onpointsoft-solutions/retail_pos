@@ -14,9 +14,9 @@ public class PurchaseOrderRepository {
         po.setId(r.getString("id")); po.setSupplierId(r.getString("supplier_id"));
         po.setSupplierName(r.getString("supplier_name")); po.setStatus(r.getString("status"));
         po.setNotes(r.getString("notes")); po.setSyncStatus(r.getString("sync_status"));
-        String dd = r.getString("expected_delivery_date"); if (dd != null) po.setExpectedDeliveryDate(LocalDate.parse(dd));
-        String ca = r.getString("created_at"); if (ca != null) po.setCreatedAt(LocalDateTime.parse(ca));
-        String ua = r.getString("updated_at"); if (ua != null) po.setUpdatedAt(LocalDateTime.parse(ua));
+        String dd = r.getString("expected_delivery_date"); if (dd != null) po.setExpectedDeliveryDate(DatabaseManager.parseDate(dd));
+        String ca = r.getString("created_at"); if (ca != null) po.setCreatedAt(DatabaseManager.parseDateTime(ca));
+        String ua = r.getString("updated_at"); if (ua != null) po.setUpdatedAt(DatabaseManager.parseDateTime(ua));
         return po;
     }
 

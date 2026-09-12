@@ -235,13 +235,13 @@ public class ServiceRepository {
         jc.setActiveQuotationId(rs.getString("active_quotation_id"));
         String due = rs.getString("due_date");
         if (due != null && !due.isBlank()) {
-            try { jc.setDueDate(LocalDateTime.parse(due)); } catch (Exception ignored) {}
+            try { jc.setDueDate(DatabaseManager.parseDateTime(due)); } catch (Exception ignored) {}
         }
         jc.setSyncStatus(rs.getString("sync_status"));
         String ca = rs.getString("created_at");
-        if (ca != null) try { jc.setCreatedAt(LocalDateTime.parse(ca)); } catch (Exception ignored) {}
+        if (ca != null) try { jc.setCreatedAt(DatabaseManager.parseDateTime(ca)); } catch (Exception ignored) {}
         String ua = rs.getString("updated_at");
-        if (ua != null) try { jc.setUpdatedAt(LocalDateTime.parse(ua)); } catch (Exception ignored) {}
+        if (ua != null) try { jc.setUpdatedAt(DatabaseManager.parseDateTime(ua)); } catch (Exception ignored) {}
         return jc;
     }
 
@@ -473,13 +473,13 @@ public class ServiceRepository {
         q.setCreatedByName(rs.getString("created_by_name"));
         String vu = rs.getString("valid_until");
         if (vu != null && !vu.isBlank()) {
-            try { q.setValidUntil(LocalDateTime.parse(vu)); } catch (Exception ignored) {}
+            try { q.setValidUntil(DatabaseManager.parseDateTime(vu)); } catch (Exception ignored) {}
         }
         q.setSyncStatus(rs.getString("sync_status"));
         String ca = rs.getString("created_at");
-        if (ca != null) try { q.setCreatedAt(LocalDateTime.parse(ca)); } catch (Exception ignored) {}
+        if (ca != null) try { q.setCreatedAt(DatabaseManager.parseDateTime(ca)); } catch (Exception ignored) {}
         String ua = rs.getString("updated_at");
-        if (ua != null) try { q.setUpdatedAt(LocalDateTime.parse(ua)); } catch (Exception ignored) {}
+        if (ua != null) try { q.setUpdatedAt(DatabaseManager.parseDateTime(ua)); } catch (Exception ignored) {}
         return q;
     }
 }

@@ -146,7 +146,7 @@ public class SuppliersPanel extends JPanel implements com.retailpos.ui.Refreshab
         boolean isNew = (existing == null);
         JDialog d = new JDialog((Frame) SwingUtilities.getWindowAncestor(this),
             isNew ? "Add Supplier" : "Edit Supplier", true);
-        d.setSize(500, 440); d.setLocationRelativeTo(this); d.setResizable(false);
+        d.setSize(500, 600); d.setLocationRelativeTo(this); d.setResizable(false);
 
         JPanel form = new JPanel(new GridBagLayout());
         form.setBackground(Color.WHITE);

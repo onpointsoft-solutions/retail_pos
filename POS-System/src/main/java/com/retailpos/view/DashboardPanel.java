@@ -24,8 +24,7 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
     private static final DateTimeFormatter FMT = DateTimeFormatter.ofPattern("HH:mm dd/MM");
 
     public DashboardPanel() {
-        setLayout(new BorderLayout(12, 12));
-        setBorder(new EmptyBorder(20, 20, 20, 20));
+        setLayout(new BorderLayout());
         setBackground(RetailThemeManager.SURFACE);
         build();
         SaleService.getInstance().addListener(this);
@@ -39,6 +38,11 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
     }
 
     private void build() {
+        // Inner content panel holds everything; it will be wrapped in a JScrollPane
+        JPanel content = new JPanel(new BorderLayout(12, 12));
+        content.setBorder(new EmptyBorder(20, 20, 20, 20));
+        content.setBackground(RetailThemeManager.SURFACE);
+
         // Top metric cards
         JPanel metrics = new JPanel(new GridLayout(1, 7, 10, 0));
         metrics.setOpaque(false);
@@ -49,7 +53,7 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
         pendingSyncLabel = buildMetricCard(metrics, "Pending Sync", "0", RetailThemeManager.DANGER);
         lowStockLabel    = buildMetricCard(metrics, "Low Stock", "0", RetailThemeManager.DANGER);
         forecastLabel    = buildMetricCard(metrics, "Tomorrow Forecast", "KES 0.00", new Color(8, 145, 178));
-        add(metrics, BorderLayout.NORTH);
+        content.add(metrics, BorderLayout.NORTH);
 
         // Middle: recent sales + top products
         JSplitPane middle = new JSplitPane(JSplitPane.HORIZONTAL_SPLIT);
@@ -74,7 +78,7 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
         JTable topTable = RetailThemeManager.styledTable(topProductsModel);
         JPanel topPanel = createSection("Top Products Today", RetailThemeManager.scroll(topTable));
         middle.setRightComponent(topPanel);
-        add(middle, BorderLayout.CENTER);
+        content.add(middle, BorderLayout.CENTER);
 
         // Bottom: visual analytics
         trendChart = new TrendChart();
@@ -102,7 +106,17 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
         southStack.setOpaque(false);
         southStack.add(analytics,   BorderLayout.CENTER);
         southStack.add(leaderCard,  BorderLayout.SOUTH);
-        add(southStack, BorderLayout.SOUTH);
+        content.add(southStack, BorderLayout.SOUTH);
+
+        // Wrap everything in a scroll pane so the dashboard is scrollable when
+        // the window is too small to display all content at once
+        JScrollPane scrollPane = new JScrollPane(content);
+        scrollPane.setBorder(null);
+        scrollPane.getVerticalScrollBar().setUnitIncrement(16);
+        scrollPane.getHorizontalScrollBar().setUnitIncrement(16);
+        scrollPane.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_AS_NEEDED);
+        scrollPane.setVerticalScrollBarPolicy(JScrollPane.VERTICAL_SCROLLBAR_AS_NEEDED);
+        add(scrollPane, BorderLayout.CENTER);
     }
 
     private JLabel buildMetricCard(JPanel parent, String title, String defaultVal, Color color) {

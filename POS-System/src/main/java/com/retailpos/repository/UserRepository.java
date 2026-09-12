@@ -19,10 +19,10 @@ public class UserRepository {
         u.setActive(r.getInt("active") == 1);
         u.setFailedLoginAttempts(r.getInt("failed_login_attempts"));
         String lu = r.getString("lockout_until");
-        if (lu != null) u.setLockoutUntil(LocalDateTime.parse(lu));
+        if (lu != null) u.setLockoutUntil(DatabaseManager.parseDateTime(lu));
         u.setSyncStatus(r.getString("sync_status"));
-        String ca = r.getString("created_at"); if (ca != null) u.setCreatedAt(LocalDateTime.parse(ca));
-        String ua = r.getString("updated_at"); if (ua != null) u.setUpdatedAt(LocalDateTime.parse(ua));
+        String ca = r.getString("created_at"); if (ca != null) u.setCreatedAt(DatabaseManager.parseDateTime(ca));
+        String ua = r.getString("updated_at"); if (ua != null) u.setUpdatedAt(DatabaseManager.parseDateTime(ua));
         return u;
     }
 

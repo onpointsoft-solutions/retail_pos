@@ -14,8 +14,8 @@ public class CustomerRepository {
         c.setPhone(r.getString("phone")); c.setEmail(r.getString("email"));
         c.setLoyaltyPoints(r.getInt("loyalty_points")); c.setCreditBalance(r.getDouble("credit_balance"));
         c.setSyncStatus(r.getString("sync_status"));
-        String ca = r.getString("created_at"); if (ca != null) c.setCreatedAt(LocalDateTime.parse(ca));
-        String ua = r.getString("updated_at"); if (ua != null) c.setUpdatedAt(LocalDateTime.parse(ua));
+        String ca = r.getString("created_at"); if (ca != null) c.setCreatedAt(DatabaseManager.parseDateTime(ca));
+        String ua = r.getString("updated_at"); if (ua != null) c.setUpdatedAt(DatabaseManager.parseDateTime(ua));
         return c;
     }
 

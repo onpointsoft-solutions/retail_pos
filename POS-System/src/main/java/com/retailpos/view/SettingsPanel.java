@@ -42,6 +42,7 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
     private JTextField backupPathF, backupTimeF;
     // Dark mode
     private JCheckBox darkModeCb;
+    private ReceiptCustomizerPanel receiptCustomizerPanel;
 
     public SettingsPanel() {
         setLayout(new BorderLayout(8, 8));
@@ -64,7 +65,8 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         JTabbedPane tabs = new JTabbedPane();
         tabs.setFont(new Font("Segoe UI", Font.BOLD, 13));
         tabs.addTab("Store Info", buildStoreTab());
-        tabs.addTab("Printer", buildPrinterTab());
+        tabs.addTab("Receipt",    buildReceiptTab());
+        tabs.addTab("Printer",    buildPrinterTab());
         tabs.addTab("Tax & Loyalty", buildTaxTab());
         tabs.addTab("Sync", buildSyncTab());
         tabs.addTab("License", buildLicenseTab());
@@ -257,6 +259,15 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         darkModeCb = darkCb;
         p.add(darkCb, g);
         return wrap(p);
+    }
+
+    private JPanel buildReceiptTab() {
+        receiptCustomizerPanel = new ReceiptCustomizerPanel();
+        // Wrap in a plain JPanel so it fits the tab
+        JPanel wrapper = new JPanel(new java.awt.BorderLayout());
+        wrapper.setBackground(RetailThemeManager.SURFACE);
+        wrapper.add(receiptCustomizerPanel, java.awt.BorderLayout.CENTER);
+        return wrapper;
     }
 
     private JPanel buildPrinterTab() {
@@ -516,6 +527,8 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         settings.setAutoSync(autoSyncCb.isSelected());
         settings.setBackupPath(backupPathF.getText().trim());
         settings.setBackupTime(backupTimeF.getText().trim());
+        // Receipt customiser fields
+        if (receiptCustomizerPanel != null) receiptCustomizerPanel.applyToSettings(settings);
 
         new SwingWorker<Void, Void>() {
             @Override protected Void doInBackground() throws Exception { settingsRepo.save(settings); return null; }

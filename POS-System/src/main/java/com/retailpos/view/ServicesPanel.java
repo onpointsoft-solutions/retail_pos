@@ -52,7 +52,7 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
                    detailProblem, detailTechnician, detailDue, detailQuotation;
 
     // ── Toolbar buttons ────────────────────────────────────────────────────────
-    private JButton editBtn, quotationBtn, invoiceBtn, statusBtn;
+    private JButton editBtn, quotationBtn, invoiceBtn, statusBtn, printQuoteBtn;
 
     public ServicesPanel() {
         setLayout(new BorderLayout(0, 0));
@@ -113,11 +113,16 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
         statusBtn.setEnabled(false);
         statusBtn.addActionListener(e -> changeStatus(selectedJobCard()));
 
+        printQuoteBtn = RetailThemeManager.secondaryButton("Print Quote", "print");
+        printQuoteBtn.setEnabled(false);
+        printQuoteBtn.setToolTipText("Export quotation to professional PDF");
+        printQuoteBtn.addActionListener(e -> printQuotation(selectedJobCard()));
+
         JButton refreshBtn = RetailThemeManager.secondaryButton("Refresh", "refresh");
         refreshBtn.addActionListener(e -> loadData());
 
         left.add(newBtn); left.add(editBtn); left.add(quotationBtn);
-        left.add(invoiceBtn); left.add(statusBtn); left.add(refreshBtn);
+        left.add(invoiceBtn); left.add(statusBtn); left.add(printQuoteBtn); left.add(refreshBtn);
 
         // Right: search
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 5, 0));
@@ -377,14 +382,18 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
 
         // Invoice only when there is an APPROVED quotation
         boolean canInvoice = false;
+        boolean hasQuotation = false;
         if (has && jc.getActiveQuotationId() != null) {
             try {
                 Optional<Quotation> q = svc.findQuotationById(jc.getActiveQuotationId());
+                hasQuotation = q.isPresent();
                 canInvoice = jc.getStatus() == JobCard.Status.COMPLETED
                     && q.isPresent() && q.get().getStatus() == Quotation.Status.APPROVED;
             } catch (Exception ignored) {}
         }
         invoiceBtn.setEnabled(canInvoice);
+        // Print Quote enabled whenever there is any quotation
+        printQuoteBtn.setEnabled(has && hasQuotation);
     }
 
     private void populateDetail(JobCard jc) {
@@ -990,5 +999,55 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
             case "Invoiced"       -> new Color(100, 116, 139); // slate
             default               -> RetailThemeManager.TEXT_MUTED;
         };
+    }
+
+    // ── Print Quotation ───────────────────────────────────────────────────────
+
+    private void printQuotation(JobCard jc) {
+        if (jc == null || jc.getActiveQuotationId() == null) {
+            JOptionPane.showMessageDialog(this,
+                "This job card has no quotation to print.");
+            return;
+        }
+        setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        new SwingWorker<java.nio.file.Path, Void>() {
+            @Override protected java.nio.file.Path doInBackground() throws Exception {
+                // Load the quotation
+                Optional<Quotation> opt = svc.findQuotationById(jc.getActiveQuotationId());
+                if (opt.isEmpty()) throw new Exception("Quotation not found.");
+                Quotation q = opt.get();
+
+                // Load settings
+                com.retailpos.model.AppSettings settings =
+                    new com.retailpos.repository.SettingsRepository().load();
+
+                return com.retailpos.service.PrintService.getInstance()
+                    .saveQuotationPdf(q, jc, settings);
+            }
+            @Override protected void done() {
+                setCursor(Cursor.getDefaultCursor());
+                try {
+                    java.nio.file.Path pdf = get();
+                    int choice = JOptionPane.showConfirmDialog(ServicesPanel.this,
+                        "Quotation PDF saved:\n" + pdf.toString()
+                        + "\n\nOpen the file now?",
+                        "Print Quotation",
+                        JOptionPane.YES_NO_OPTION,
+                        JOptionPane.INFORMATION_MESSAGE);
+                    if (choice == JOptionPane.YES_OPTION) {
+                        try {
+                            java.awt.Desktop.getDesktop().open(pdf.toFile());
+                        } catch (Exception ex) {
+                            JOptionPane.showMessageDialog(ServicesPanel.this,
+                                "Cannot open file: " + ex.getMessage());
+                        }
+                    }
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(ServicesPanel.this,
+                        "Failed to generate quotation PDF:\n" + ex.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
     }
 }

@@ -59,20 +59,22 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
         toolbar.setOpaque(false);
         toolbar.setBorder(new EmptyBorder(0, 0, 8, 0));
 
-        JButton newPO    = RetailThemeManager.primaryButton("New PO", "add");
-        JButton viewBtn  = RetailThemeManager.secondaryButton("View / Edit", "edit");
+        JButton newPO      = RetailThemeManager.primaryButton("New PO", "add");
+        JButton viewBtn    = RetailThemeManager.secondaryButton("View / Edit", "edit");
         JButton receiveBtn = RetailThemeManager.successButton("Receive Stock", "check");
+        JButton printBtn   = RetailThemeManager.secondaryButton("Print PO", "print");
         JButton cancelBtn  = RetailThemeManager.dangerButton("Cancel PO", "delete");
         JButton refreshBtn = RetailThemeManager.secondaryButton("Refresh", "refresh");
 
         newPO.addActionListener(e -> showNewPODialog());
         viewBtn.addActionListener(e -> { PurchaseOrder po = getSelected(); if (po != null) showViewDialog(po); });
         receiveBtn.addActionListener(e -> { PurchaseOrder po = getSelected(); if (po != null) showReceiveDialog(po); });
+        printBtn.addActionListener(e -> { PurchaseOrder po = getSelected(); if (po != null) printPO(po); });
         cancelBtn.addActionListener(e -> cancelSelected());
         refreshBtn.addActionListener(e -> loadData());
 
         toolbar.add(newPO); toolbar.add(viewBtn);
-        toolbar.add(receiveBtn); toolbar.add(cancelBtn); toolbar.add(refreshBtn);
+        toolbar.add(receiveBtn); toolbar.add(printBtn); toolbar.add(cancelBtn); toolbar.add(refreshBtn);
         add(toolbar, BorderLayout.NORTH);
 
         // Table
@@ -824,4 +826,41 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
         l.setFont(new Font("Segoe UI", Font.BOLD, 13));
         return l;
     }
+
+    // ── Print Purchase Order ───────────────────────────────────────────────────
+
+    private void printPO(PurchaseOrder po) {
+        setCursor(Cursor.getPredefinedCursor(Cursor.WAIT_CURSOR));
+        new SwingWorker<java.nio.file.Path, Void>() {
+            @Override protected java.nio.file.Path doInBackground() throws Exception {
+                com.retailpos.model.AppSettings s =
+                    new com.retailpos.repository.SettingsRepository().load();
+                return com.retailpos.service.PrintService.getInstance()
+                    .savePurchaseOrderPdf(po, s);
+            }
+            @Override protected void done() {
+                setCursor(Cursor.getDefaultCursor());
+                try {
+                    java.nio.file.Path pdf = get();
+                    int choice = JOptionPane.showConfirmDialog(PurchasesPanel.this,
+                        "Purchase Order PDF saved:\n" + pdf.toString()
+                        + "\n\nOpen the file now?",
+                        "Print PO", JOptionPane.YES_NO_OPTION,
+                        JOptionPane.INFORMATION_MESSAGE);
+                    if (choice == JOptionPane.YES_OPTION) {
+                        try { java.awt.Desktop.getDesktop().open(pdf.toFile()); }
+                        catch (Exception ex) {
+                            JOptionPane.showMessageDialog(PurchasesPanel.this,
+                                "Cannot open file: " + ex.getMessage());
+                        }
+                    }
+                } catch (Exception ex) {
+                    JOptionPane.showMessageDialog(PurchasesPanel.this,
+                        "Failed to generate PO PDF:\n" + ex.getMessage(),
+                        "Error", JOptionPane.ERROR_MESSAGE);
+                }
+            }
+        }.execute();
+    }
+
 }

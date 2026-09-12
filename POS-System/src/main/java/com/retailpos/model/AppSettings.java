@@ -69,7 +69,52 @@ public class AppSettings {
     public void setLastSuccessfulSync(String lastSuccessfulSync) { this.lastSuccessfulSync = lastSuccessfulSync; }
     public int getCharsPerLine() { return paperWidth == 58 ? 32 : 48; }
 
-    // ── Gamification: per-cashier daily revenue targets ───────────────────────
+    // ── Receipt customisation ─────────────────────────────────────────────────
+    /** KRA PIN / VAT registration number printed on receipts. */
+    private String kraPin = "";
+    /** Additional custom line 1 printed between header and items (blank = skip). */
+    private String receiptCustomLine1 = "";
+    /** Additional custom line 2 (blank = skip). */
+    private String receiptCustomLine2 = "";
+    /** Social media / website line in footer (blank = skip). */
+    private String receiptWebsite = "";
+    /** Show customer name and phone on receipt when a customer is attached. */
+    private boolean showCustomerOnReceipt = true;
+    /** Show loyalty points balance on receipt. */
+    private boolean showLoyaltyOnReceipt = true;
+    /** Show VAT breakdown line. */
+    private boolean showVatOnReceipt = true;
+    /** Show QR code of receipt number. */
+    private boolean showQrOnReceipt = true;
+    /** Show barcode of receipt number. */
+    private boolean showBarcodeOnReceipt = false;
+    /** Show cashier name on receipt. */
+    private boolean showCashierOnReceipt = true;
+    /** Number of blank lines to feed after printing (for tear-off margin). */
+    private int receiptTrailingLines = 3;
+
+    public String  getKraPin()                  { return kraPin != null           ? kraPin           : ""; }
+    public void    setKraPin(String v)           { this.kraPin = v; }
+    public String  getReceiptCustomLine1()       { return receiptCustomLine1 != null ? receiptCustomLine1 : ""; }
+    public void    setReceiptCustomLine1(String v){ this.receiptCustomLine1 = v; }
+    public String  getReceiptCustomLine2()       { return receiptCustomLine2 != null ? receiptCustomLine2 : ""; }
+    public void    setReceiptCustomLine2(String v){ this.receiptCustomLine2 = v; }
+    public String  getReceiptWebsite()           { return receiptWebsite != null   ? receiptWebsite   : ""; }
+    public void    setReceiptWebsite(String v)   { this.receiptWebsite = v; }
+    public boolean isShowCustomerOnReceipt()     { return showCustomerOnReceipt; }
+    public void    setShowCustomerOnReceipt(boolean v){ this.showCustomerOnReceipt = v; }
+    public boolean isShowLoyaltyOnReceipt()      { return showLoyaltyOnReceipt; }
+    public void    setShowLoyaltyOnReceipt(boolean v) { this.showLoyaltyOnReceipt = v; }
+    public boolean isShowVatOnReceipt()          { return showVatOnReceipt; }
+    public void    setShowVatOnReceipt(boolean v){ this.showVatOnReceipt = v; }
+    public boolean isShowQrOnReceipt()           { return showQrOnReceipt; }
+    public void    setShowQrOnReceipt(boolean v) { this.showQrOnReceipt = v; }
+    public boolean isShowBarcodeOnReceipt()      { return showBarcodeOnReceipt; }
+    public void    setShowBarcodeOnReceipt(boolean v){ this.showBarcodeOnReceipt = v; }
+    public boolean isShowCashierOnReceipt()      { return showCashierOnReceipt; }
+    public void    setShowCashierOnReceipt(boolean v){ this.showCashierOnReceipt = v; }
+    public int     getReceiptTrailingLines()     { return receiptTrailingLines > 0 ? receiptTrailingLines : 3; }
+    public void    setReceiptTrailingLines(int v){ this.receiptTrailingLines = v; }
     /** Maps cashier_id → daily revenue target (KES). Serialised by Gson. */
     private java.util.Map<String, Double> cashierTargets = new java.util.HashMap<>();
 

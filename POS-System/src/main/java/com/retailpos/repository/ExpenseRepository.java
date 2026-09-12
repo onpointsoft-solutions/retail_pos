@@ -108,7 +108,7 @@ public class ExpenseRepository {
         e.setDescription(r.getString("description"));
         e.setAmount(r.getDouble("amount"));
         String d = r.getString("date");
-        if (d != null && !d.isBlank()) e.setDate(LocalDate.parse(d.substring(0, 10)));
+        if (d != null && !d.isBlank()) e.setDate(DatabaseManager.parseDate(d.substring(0, 10)));
         e.setReference(r.getString("reference"));
         e.setCreatedBy(r.getString("created_by"));
         e.setSyncStatus(r.getString("sync_status"));

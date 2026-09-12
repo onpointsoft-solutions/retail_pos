@@ -25,8 +25,8 @@ public class SaleRepository {
         s.setPaymentReference(r.getString("payment_reference"));
         s.setStatus(r.getString("status"));
         s.setSyncStatus(r.getString("sync_status"));
-        String ca = r.getString("created_at"); if (ca != null) s.setCreatedAt(LocalDateTime.parse(ca));
-        String ua = r.getString("updated_at"); if (ua != null) s.setUpdatedAt(LocalDateTime.parse(ua));
+        String ca = r.getString("created_at"); if (ca != null) s.setCreatedAt(DatabaseManager.parseDateTime(ca));
+        String ua = r.getString("updated_at"); if (ua != null) s.setUpdatedAt(DatabaseManager.parseDateTime(ua));
         return s;
     }
 

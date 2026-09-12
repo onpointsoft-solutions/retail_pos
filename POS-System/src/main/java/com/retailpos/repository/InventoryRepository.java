@@ -16,8 +16,8 @@ public class InventoryRepository {
         m.setQuantity(r.getInt("quantity")); m.setReason(r.getString("reason"));
         m.setBatchNumber(r.getString("batch_number")); m.setUserId(r.getString("user_id"));
         m.setSyncStatus(r.getString("sync_status"));
-        String ed = r.getString("expiry_date"); if (ed != null) m.setExpiryDate(LocalDate.parse(ed));
-        String ca = r.getString("created_at"); if (ca != null) m.setCreatedAt(LocalDateTime.parse(ca));
+        String ed = r.getString("expiry_date"); if (ed != null) m.setExpiryDate(DatabaseManager.parseDate(ed));
+        String ca = r.getString("created_at"); if (ca != null) m.setCreatedAt(DatabaseManager.parseDateTime(ca));
         return m;
     }
 

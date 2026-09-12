@@ -102,4 +102,19 @@ public class Sale {
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }
     public void setUpdatedAt(LocalDateTime updatedAt) { this.updatedAt = updatedAt; }
+
+    // ── Transient display fields (not persisted) ──────────────────────────────
+    /** Customer display name — populated at print time from CustomerRepository. */
+    private String customerName;
+    /** Customer phone — populated at print time. */
+    private String customerPhone;
+    /** Loyalty points balance — populated at print time. */
+    private int    customerLoyaltyPoints = 0;
+
+    public String getCustomerName()                    { return customerName; }
+    public void   setCustomerName(String v)            { this.customerName = v; }
+    public String getCustomerPhone()                   { return customerPhone; }
+    public void   setCustomerPhone(String v)           { this.customerPhone = v; }
+    public int    getCustomerLoyaltyPoints()           { return customerLoyaltyPoints; }
+    public void   setCustomerLoyaltyPoints(int v)      { this.customerLoyaltyPoints = v; }
 }

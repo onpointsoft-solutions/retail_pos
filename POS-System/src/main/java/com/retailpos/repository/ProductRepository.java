@@ -33,9 +33,9 @@ public class ProductRepository {
         p.setTrackExpiry(r.getInt("track_expiry") == 1);
         p.setSyncStatus(r.getString("sync_status"));
         p.setVersion(r.getLong("version"));
-        String ca = r.getString("created_at"); if (ca != null) p.setCreatedAt(LocalDateTime.parse(ca));
-        String ua = r.getString("updated_at"); if (ua != null) p.setUpdatedAt(LocalDateTime.parse(ua));
-        String da = r.getString("deleted_at"); if (da != null) p.setDeletedAt(LocalDateTime.parse(da));
+        String ca = r.getString("created_at"); if (ca != null) p.setCreatedAt(DatabaseManager.parseDateTime(ca));
+        String ua = r.getString("updated_at"); if (ua != null) p.setUpdatedAt(DatabaseManager.parseDateTime(ua));
+        String da = r.getString("deleted_at"); if (da != null) p.setDeletedAt(DatabaseManager.parseDateTime(da));
         return p;
     }
 

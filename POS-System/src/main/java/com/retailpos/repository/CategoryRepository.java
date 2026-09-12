@@ -12,8 +12,8 @@ public class CategoryRepository {
         Category c = new Category();
         c.setId(r.getString("id")); c.setName(r.getString("name")); c.setDescription(r.getString("description"));
         c.setSyncStatus(r.getString("sync_status"));
-        String ca = r.getString("created_at"); if (ca != null) c.setCreatedAt(LocalDateTime.parse(ca));
-        String ua = r.getString("updated_at"); if (ua != null) c.setUpdatedAt(LocalDateTime.parse(ua));
+        String ca = r.getString("created_at"); if (ca != null) c.setCreatedAt(DatabaseManager.parseDateTime(ca));
+        String ua = r.getString("updated_at"); if (ua != null) c.setUpdatedAt(DatabaseManager.parseDateTime(ua));
         return c;
     }
 

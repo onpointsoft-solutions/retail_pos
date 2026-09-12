@@ -1,0 +1,16 @@
+# BizFlow POS — Super Admin .htaccess
+# Serves index.php for all requests within this directory
+
+Options -Indexes
+DirectoryIndex index.php
+
+# Block direct access to anything that isn't index.php
+<FilesMatch "^(?!index\.php$)">
+    Order Allow,Deny
+    Deny from all
+</FilesMatch>
+
+# Force HTTPS in production (uncomment when SSL is configured)
+# RewriteEngine On
+# RewriteCond %{HTTPS} off
+# RewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]
