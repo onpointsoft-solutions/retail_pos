@@ -238,6 +238,14 @@ public class DatabaseManager {
         s.execute("CREATE INDEX IF NOT EXISTS idx_sales_cashier_id ON sales(cashier_id)");
         s.execute("CREATE INDEX IF NOT EXISTS idx_sales_sync_status ON sales(sync_status)");
         s.execute("CREATE INDEX IF NOT EXISTS idx_sales_receipt ON sales(receipt_number)");
+        // ── eTIMS columns (added for KRA electronic invoicing) ──────────────
+        for (String col : new String[]{
+            "etims_status TEXT DEFAULT 'PENDING'",
+            "etims_rcpt_no TEXT",
+            "etims_sign TEXT"
+        }) {
+            try { s.execute("ALTER TABLE sales ADD COLUMN " + col); } catch (SQLException ignored) {}
+        }
     }
 
     private static void createSaleItemsTable(Statement s) throws SQLException {

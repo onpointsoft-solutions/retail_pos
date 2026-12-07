@@ -8,7 +8,9 @@ import com.retailpos.repository.SupplierRepository;
 import com.retailpos.service.AuthService;
 import com.retailpos.service.ProductService;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.util.BarcodeUtil;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -20,11 +22,14 @@ import java.util.Map;
 
 public class ProductsPanel extends JPanel implements com.retailpos.ui.Refreshable {
 
-    // Standard unit-of-measure options
+    // Standard unit-of-measure options (includes liquor units for C5 Place Home Ground)
     public static final String[] UNITS = {
         "pcs", "kg", "g", "litres", "ml", "bars",
         "boxes", "dozens", "metres", "pairs", "sachets",
-        "packets", "bottles", "cans", "cartons", "rolls"
+        "packets", "bottles", "cans", "cartons", "rolls",
+        // Liquor-specific units for nightclub/bar operations
+        "shot", "jigger", "case", "keg", "cask",
+        "nip", "pint", "quart", "magnum", "jeroboam"
     };
 
     private DefaultTableModel tableModel;
@@ -70,7 +75,7 @@ public class ProductsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         });
         categoryFilter = new JComboBox<>();
         categoryFilter.addItem("All Categories");
-        categoryFilter.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        categoryFilter.setFont(C5Fonts.inter(13));
         categoryFilter.setPreferredSize(new Dimension(190, 42));
         categoryFilter.addActionListener(e -> { currentPage = 0; loadData(); });
         JButton clearFiltersBtn = RetailThemeManager.secondaryButton("Clear Filters");
@@ -317,7 +322,7 @@ public class ProductsPanel extends JPanel implements com.retailpos.ui.Refreshabl
 
         JLabel barLabel = new JLabel("No barcode set", SwingConstants.CENTER);
         JLabel qrLabel  = new JLabel("No QR set",     SwingConstants.CENTER);
-        barLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        barLabel.setFont(C5Fonts.inter(Font.ITALIC, 12));
         qrLabel.setFont(new Font("Segoe UI",  Font.ITALIC, 12));
 
         if (p.getBarcode() != null && !p.getBarcode().isBlank()) {
@@ -334,7 +339,7 @@ public class ProductsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         JPanel imgs = new JPanel(new GridLayout(1, 2, 12, 0));
         imgs.setOpaque(false); imgs.add(barLabel); imgs.add(qrLabel);
         JLabel title = new JLabel(p.getName() + "  |  " + p.getSku(), SwingConstants.CENTER);
-        title.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        title.setFont(C5Fonts.interSemiBold(14));
         panel.add(title, BorderLayout.NORTH);
         panel.add(imgs, BorderLayout.CENTER);
         JButton close = RetailThemeManager.primaryButton("Close");
@@ -376,31 +381,31 @@ public class ProductsPanel extends JPanel implements com.retailpos.ui.Refreshabl
 
         // Category combo
         JComboBox<String> catCombo = new JComboBox<>();
-        catCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        catCombo.setFont(C5Fonts.inter(13));
         catCombo.setPreferredSize(new Dimension(400, 42));
         catCombo.addItem("-- Select Category --");
         if (categories != null) for (Category c : categories) catCombo.addItem(c.getName());
         g.gridx = 0; g.gridy = 24; g.weightx = 0;
         JLabel cl = new JLabel("Category:");
-        cl.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        cl.setFont(C5Fonts.interSemiBold(13));
         form.add(cl, g);
         g.gridy = 25; g.weightx = 1; form.add(catCombo, g);
 
         // Supplier combo
         JComboBox<String> supCombo = new JComboBox<>();
-        supCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        supCombo.setFont(C5Fonts.inter(13));
         supCombo.setPreferredSize(new Dimension(400, 42));
         supCombo.addItem("-- No Supplier --");
         if (suppliers != null) for (Supplier s : suppliers) supCombo.addItem(s.getName());
         g.gridx = 0; g.gridy = 26; g.weightx = 0;
         JLabel sl = new JLabel("Supplier:");
-        sl.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        sl.setFont(C5Fonts.interSemiBold(13));
         form.add(sl, g);
         g.gridy = 27; g.weightx = 1; form.add(supCombo, g);
 
         // Track expiry checkbox
         JCheckBox expiryBox = new JCheckBox("Track expiry dates / batch numbers");
-        expiryBox.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        expiryBox.setFont(C5Fonts.inter(13));
         expiryBox.setBackground(RetailThemeManager.CARD_BG);
         g.gridx = 0; g.gridy = 28; g.weightx = 1;
         g.insets = new Insets(10, 0, 5, 0);
@@ -467,7 +472,7 @@ public class ProductsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         // Error label (top)
         JLabel errorLbl = new JLabel(" ");
         errorLbl.setForeground(RetailThemeManager.DANGER);
-        errorLbl.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        errorLbl.setFont(C5Fonts.inter(Font.ITALIC, 12));
         errorLbl.setBorder(new EmptyBorder(4, 24, 4, 24));
 
         d.add(errorLbl, BorderLayout.NORTH);
@@ -553,7 +558,7 @@ public class ProductsPanel extends JPanel implements com.retailpos.ui.Refreshabl
     private JTextField formField(JPanel p, GridBagConstraints g, int row, String label) {
         g.gridx = 0; g.gridy = row; g.weightx = 0;
         JLabel l = new JLabel(label);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        l.setFont(C5Fonts.interSemiBold(13));
         p.add(l, g);
         g.gridy = row + 1; g.weightx = 1;
         JTextField f = RetailThemeManager.styledField();
@@ -566,11 +571,11 @@ public class ProductsPanel extends JPanel implements com.retailpos.ui.Refreshabl
                                          int row, String label, String[] items) {
         g.gridx = 0; g.gridy = row; g.weightx = 0;
         JLabel l = new JLabel(label);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        l.setFont(C5Fonts.interSemiBold(13));
         p.add(l, g);
         g.gridy = row + 1; g.weightx = 1;
         JComboBox<String> cb = new JComboBox<>(items);
-        cb.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        cb.setFont(C5Fonts.inter(13));
         cb.setPreferredSize(new Dimension(400, 42));
         p.add(cb, g);
         return cb;

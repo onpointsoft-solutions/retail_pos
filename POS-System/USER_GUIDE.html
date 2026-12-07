@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BizFlow POS — User Guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f8fafc;--card:#fff;--border:#e2e8f0;--text:#1e293b;--text2:#64748b;--text3:#94a3b8;
+  --accent:#2563eb;--navy:#0b1120;--green:#059669;--amber:#d97706;--red:#dc2626;--violet:#7c3aed;
+}
+.dark{--bg:#0b1120;--card:#111827;--border:#1f2937;--text:#e2e8f0;--text2:#94a3b8;--text3:#64748b;}
+*{box-sizing:border-box;-webkit-font-smoothing:antialiased;}
+body{font-family:'Inter',system-ui,sans-serif;background:var(--bg);color:var(--text);margin:0;line-height:1.75;transition:background .2s,color .2s;}
+::selection{background:#bfdbfe;}
+a{color:var(--accent);text-decoration:none;}
+a:hover{text-decoration:underline;}
+
+/* ── Layout ── */
+.wrapper{display:flex;max-width:1380px;margin:0 auto;}
+.sidebar{position:sticky;top:0;height:100vh;overflow-y:auto;width:272px;flex-shrink:0;
+  padding:1.5rem 1rem;border-right:1px solid var(--border);background:var(--card);}
+.sidebar-brand{display:flex;align-items:center;gap:.7rem;margin-bottom:1.5rem;padding:.4rem .2rem;}
+.sidebar-icon{width:2.6rem;height:2.6rem;background:var(--accent);border-radius:.75rem;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-weight:800;font-size:1.1rem;
+  box-shadow:0 4px 14px rgba(37,99,235,.3);}
+.sidebar-brand-text{font-weight:800;font-size:.95rem;line-height:1.2;}
+.sidebar-brand-sub{font-size:.72rem;color:var(--text3);}
+.sidebar nav a{display:flex;align-items:center;gap:.5rem;padding:.42rem .8rem;border-radius:.5rem;
+  font-size:.84rem;color:var(--text2);transition:all .15s;}
+.sidebar nav a:hover{background:rgba(37,99,235,.06);color:var(--accent);text-decoration:none;}
+.sidebar nav a.active{background:rgba(37,99,235,.1);color:var(--accent);font-weight:600;}
+.sidebar .nav-section{font-size:.68rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;
+  color:var(--text3);padding:.8rem .8rem .2rem;}
+.content{flex:1;padding:2.5rem 3.5rem 8rem;min-width:0;}
+@media(max-width:900px){.wrapper{flex-direction:column;}.sidebar{position:static;width:100%;height:auto;border-right:none;border-bottom:1px solid var(--border);}.content{padding:1.5rem 1.5rem 4rem;}}
+
+/* ── Theme toggle ── */
+.theme-toggle{position:fixed;top:1.1rem;right:1.2rem;z-index:200;width:2.4rem;height:2.4rem;
+  border-radius:.6rem;border:1px solid var(--border);background:var(--card);color:var(--text2);
+  cursor:pointer;font-size:1.05rem;display:flex;align-items:center;justify-content:center;transition:all .15s;}
+.theme-toggle:hover{border-color:var(--accent);color:var(--accent);}
+
+/* ── Hero ── */
+.hero{background:linear-gradient(135deg,#0d1424,#1a2a50);border-radius:1.25rem;padding:2.5rem 2rem;
+  margin-bottom:2.5rem;position:relative;overflow:hidden;}
+.hero::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(ellipse 60% 50% at 60% 50%,rgba(37,99,235,.22),transparent);pointer-events:none;}
+.hero h1{font-size:2.1rem;font-weight:800;color:#fff;margin:0 0 .4rem;letter-spacing:-.02em;}
+.hero p{color:rgba(255,255,255,.65);font-size:1rem;margin:0;}
+.hero .version{display:inline-block;background:rgba(37,99,235,.4);color:#93c5fd;
+  font-size:.72rem;font-weight:700;padding:.25rem .75rem;border-radius:9999px;margin-bottom:.8rem;}
+
+/* ── Typography ── */
+h2{font-size:1.55rem;font-weight:800;margin:3rem 0 1rem;padding-bottom:.6rem;
+  border-bottom:2px solid var(--border);letter-spacing:-.01em;display:flex;align-items:center;gap:.6rem;}
+h2 .num{background:var(--accent);color:#fff;width:1.8rem;height:1.8rem;border-radius:.45rem;
+  font-size:.85rem;font-weight:800;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;}
+h3{font-size:1.1rem;font-weight:700;margin:2rem 0 .7rem;color:var(--text);}
+h4{font-size:.95rem;font-weight:600;margin:1.5rem 0 .4rem;color:var(--text2);}
+p{margin:.6rem 0;}
+.lead{font-size:1.05rem;color:var(--text2);margin-bottom:1.5rem;}
+ul,ol{padding-left:1.4rem;}
+li{margin:.35rem 0;}
+li::marker{color:var(--accent);}
+
+/* ── Cards ── */
+.card{background:var(--card);border:1px solid var(--border);border-radius:1rem;padding:1.5rem;margin:1.2rem 0;}
+.card-blue{border-left:4px solid var(--accent);}
+.card-green{border-left:4px solid var(--green);}
+.card-amber{border-left:4px solid var(--amber);}
+.card-red{border-left:4px solid var(--red);}
+.card-title{font-weight:700;font-size:.85rem;text-transform:uppercase;letter-spacing:.05em;margin-bottom:.6rem;}
+.card-blue .card-title{color:var(--accent);}
+.card-green .card-title{color:var(--green);}
+.card-amber .card-title{color:var(--amber);}
+.card-red .card-title{color:var(--red);}
+
+/* ── Steps ── */
+.steps{counter-reset:step;list-style:none;padding:0;margin:1rem 0;}
+.steps li{counter-increment:step;display:flex;gap:1rem;align-items:flex-start;margin-bottom:1rem;padding:1rem 1.2rem;
+  background:var(--card);border:1px solid var(--border);border-radius:.875rem;}
+.steps li::before{content:counter(step);min-width:2rem;height:2rem;background:var(--accent);color:#fff;
+  border-radius:.5rem;font-weight:800;font-size:.9rem;display:flex;align-items:center;justify-content:center;flex-shrink:0;}
+.steps li strong{display:block;font-size:.95rem;margin-bottom:.2rem;}
+.steps li span{font-size:.88rem;color:var(--text2);}
+
+/* ── Flow diagram (pure CSS) ── */
+.flow{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:1.2rem 0;padding:1rem;
+  background:var(--card);border:1px solid var(--border);border-radius:1rem;}
+.flow-step{background:var(--accent);color:#fff;padding:.45rem 1rem;border-radius:.5rem;font-size:.83rem;font-weight:600;white-space:nowrap;}
+.flow-step.green{background:var(--green);}
+.flow-step.amber{background:var(--amber);}
+.flow-step.grey{background:var(--text3);}
+.flow-arrow{color:var(--text3);font-size:1.2rem;font-weight:700;}
+
+/* ── Tables ── */
+table{width:100%;border-collapse:collapse;margin:1rem 0;font-size:.88rem;}
+th{text-align:left;padding:.7rem 1rem;font-size:.7rem;font-weight:700;color:var(--text3);
+  text-transform:uppercase;letter-spacing:.04em;background:var(--bg);border-bottom:2px solid var(--border);}
+td{padding:.7rem 1rem;border-bottom:1px solid var(--border);vertical-align:top;}
+tr:last-child td{border-bottom:none;}
+tr:hover td{background:rgba(37,99,235,.02);}
+
+/* ── Code ── */
+code{font-family:'JetBrains Mono',monospace;font-size:.82em;background:rgba(37,99,235,.07);
+  color:var(--accent);padding:.15em .4em;border-radius:.3rem;}
+.dark code{background:rgba(37,99,235,.15);}
+
+/* ── Badges ── */
+.badge{display:inline-flex;align-items:center;gap:.3rem;padding:.2rem .65rem;border-radius:9999px;font-size:.75rem;font-weight:600;}
+.badge-green{background:rgba(5,150,105,.1);color:var(--green);border:1px solid rgba(5,150,105,.2);}
+.badge-amber{background:rgba(217,119,6,.1);color:var(--amber);border:1px solid rgba(217,119,6,.2);}
+.badge-red{background:rgba(220,38,38,.1);color:var(--red);border:1px solid rgba(220,38,38,.2);}
+.badge-blue{background:rgba(37,99,235,.1);color:var(--accent);border:1px solid rgba(37,99,235,.2);}
+.badge-grey{background:var(--border);color:var(--text2);}
+.dark .badge-green{color:#34d399;} .dark .badge-amber{color:#fbbf24;} .dark .badge-red{color:#f87171;} .dark .badge-blue{color:#60a5fa;}
+
+/* ── Tip / Note blocks ── */
+.tip{display:flex;gap:.8rem;padding:1rem 1.2rem;border-radius:.8rem;margin:1.2rem 0;font-size:.88rem;}
+.tip-icon{font-size:1.2rem;flex-shrink:0;margin-top:.05rem;}
+.tip.info{background:rgba(37,99,235,.06);border:1px solid rgba(37,99,235,.15);}
+.tip.warn{background:rgba(217,119,6,.06);border:1px solid rgba(217,119,6,.2);}
+.tip.success{background:rgba(5,150,105,.06);border:1px solid rgba(5,150,105,.2);}
+.dark .tip.info{background:rgba(37,99,235,.1);} .dark .tip.warn{background:rgba(217,119,6,.08);} .dark .tip.success{background:rgba(5,150,105,.08);}
+
+/* ── Receipt mockup ── */
+.receipt{font-family:'JetBrains Mono',monospace;font-size:.78rem;background:var(--card);
+  border:2px dashed var(--border);border-radius:.75rem;padding:1.2rem 1.5rem;max-width:340px;line-height:1.9;}
+.receipt .r-center{text-align:center;}
+.receipt .r-sep{border-top:1px dashed var(--border);margin:.4rem 0;}
+.receipt .r-row{display:flex;justify-content:space-between;}
+
+/* ── Grid helpers ── */
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin:1rem 0;}
+.grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem;margin:1rem 0;}
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+
+/* ── Role cards ── */
+.role-card{background:var(--card);border:1px solid var(--border);border-radius:.875rem;padding:1.2rem 1.4rem;}
+.role-card .role-label{font-weight:700;font-size:.9rem;margin-bottom:.5rem;}
+.role-card ul{margin:0;padding-left:1.2rem;}
+.role-card li{font-size:.85rem;color:var(--text2);}
+
+hr{border:none;border-top:2px solid var(--border);margin:3rem 0;}
+.footer-note{text-align:center;color:var(--text3);font-size:.82rem;padding:2rem 0;}
+</style>
+</head>
+<body>
+<button class="theme-toggle" onclick="toggleTheme()" title="Toggle dark mode" aria-label="Toggle dark mode">🌙</button>
+<div class="wrapper">
+
+<!-- ── Sidebar ── -->
+<aside class="sidebar">
+  <div class="sidebar-brand">
+    <div class="sidebar-icon">B</div>
+    <div>
+      <div class="sidebar-brand-text">BizFlow POS</div>
+      <div class="sidebar-brand-sub">User Guide</div>
+    </div>
+  </div>
+  <nav>
+    <div class="nav-section">Getting Started</div>
+    <a href="#sec1">1. What is BizFlow POS?</a>
+    <a href="#sec2">2. First-Time Setup</a>
+    <div class="nav-section">Running Your Shop</div>
+    <a href="#sec3">3. Making a Sale</a>
+    <a href="#sec4">4. Managing Products</a>
+    <a href="#sec5">5. Managing Customers</a>
+    <a href="#sec6">6. Managing Stock</a>
+    <a href="#sec7">7. Expenses</a>
+    <div class="nav-section">Your Team</div>
+    <a href="#sec8">8. Staff &amp; Roles</a>
+    <div class="nav-section">Insights</div>
+    <a href="#sec9">9. Reports &amp; Analytics</a>
+    <div class="nav-section">Tax &amp; Compliance</div>
+    <a href="#sec10">10. KRA Tax Invoicing (eTIMS)</a>
+    <div class="nav-section">Settings</div>
+    <a href="#sec11">11. Settings &amp; Customisation</a>
+    <a href="#sec12">12. Backup &amp; Data Safety</a>
+    <div class="nav-section">Help</div>
+    <a href="#sec13">13. Common Problems</a>
+    <a href="#secA">Quick Reference</a>
+  </nav>
+</aside>
+
+<!-- ── Main content ── -->
+<main class="content">
+
+  <!-- Hero -->
+  <div class="hero">
+    <div class="version">Version 2.0.0</div>
+    <h1>BizFlow POS User Guide</h1>
+    <p>Everything you need to sell, manage stock, track expenses, and grow your business.</p>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec1"><span class="num">1</span> What is BizFlow POS?</h2>
+  <p class="lead">BizFlow POS is a point-of-sale system designed for Kenyan retailers. It runs on your Windows computer and handles everything from ringing up sales to automatically submitting tax invoices to KRA.</p>
+
+  <div class="grid-3">
+    <div class="card card-blue">
+      <div class="card-title">💰 Sell Faster</div>
+      <p style="font-size:.88rem;color:var(--text2);margin:0">Scan barcodes or search by name. Accept cash, M-Pesa, or card in seconds.</p>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">📦 Track Stock</div>
+      <p style="font-size:.88rem;color:var(--text2);margin:0">Know exactly what you have. Get alerts when stock runs low. Record purchases.</p>
+    </div>
+    <div class="card card-amber">
+      <div class="card-title">📊 See Your Numbers</div>
+      <p style="font-size:.88rem;color:var(--text2);margin:0">Daily sales totals, best-selling products, profit reports — all in one place.</p>
+    </div>
+  </div>
+
+  <div class="tip info">
+    <div class="tip-icon">ℹ️</div>
+    <div>BizFlow POS works offline. Sales you make without internet are saved locally and automatically uploaded to the cloud the moment you reconnect.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec2"><span class="num">2</span> First-Time Setup</h2>
+  <p class="lead">Setting up BizFlow POS takes about 5 minutes. You only do this once.</p>
+
+  <div class="flow">
+    <span class="flow-step">Install the app</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step amber">Setup Wizard</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">Activate license</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step green">Start selling</span>
+  </div>
+
+  <ol class="steps">
+    <li>
+      <strong>Install BizFlow POS</strong>
+      <span>Double-click the installer file and follow the prompts. A shortcut will appear on your desktop.</span>
+    </li>
+    <li>
+      <strong>Enter your shop details</strong>
+      <span>When the app opens for the first time, a setup wizard appears. Enter your shop name, address, and phone number. These will print on every receipt.</span>
+    </li>
+    <li>
+      <strong>Create your admin account</strong>
+      <span>Choose a username and a strong password (at least 8 characters). This is the owner/manager account — keep it safe.</span>
+    </li>
+    <li>
+      <strong>Activate your license</strong>
+      <span>Enter the license key you received from BizFlow, or start the free 30-day trial. If you're on trial, no key is needed — just continue.</span>
+    </li>
+    <li>
+      <strong>Log in and start selling</strong>
+      <span>Use the admin username and password you just created. You're ready.</span>
+    </li>
+  </ol>
+
+  <div class="tip success">
+    <div class="tip-icon">✅</div>
+    <div><strong>Free trial:</strong> New installations start with a free 30-day trial. No credit card, no commitment. After 30 days, activate a license to continue.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec3"><span class="num">3</span> Making a Sale</h2>
+  <p class="lead">The Sales screen is where you spend most of your time. It is designed to be fast — most sales take under 30 seconds.</p>
+
+  <div class="flow">
+    <span class="flow-step">Search / scan product</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">Adjust quantities</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step amber">Press Charge (F2)</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">Choose payment</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step green">Print receipt</span>
+  </div>
+
+  <h3>Step by step</h3>
+  <ol class="steps">
+    <li>
+      <strong>Add products to the cart</strong>
+      <span>Scan the barcode, or start typing the product name in the search box. Click a product to add it. Use the + and − buttons to change the quantity.</span>
+    </li>
+    <li>
+      <strong>Attach a customer (optional)</strong>
+      <span>Search for the customer by name or phone. Attaching a customer automatically credits them with loyalty points and prints their name on the receipt.</span>
+    </li>
+    <li>
+      <strong>Apply a discount (optional)</strong>
+      <span>Enter a discount amount or percentage at the bottom of the cart before charging.</span>
+    </li>
+    <li>
+      <strong>Press Charge or F2</strong>
+      <span>The payment screen opens showing the total amount due.</span>
+    </li>
+    <li>
+      <strong>Select how the customer is paying</strong>
+      <span>Choose Cash, M-Pesa, Card, Credit, or any other method you have configured.</span>
+    </li>
+    <li>
+      <strong>Complete the sale</strong>
+      <span>For cash: enter the amount tendered — the system calculates change. For M-Pesa: enter the transaction reference. Click Complete Sale.</span>
+    </li>
+    <li>
+      <strong>Receipt prints automatically</strong>
+      <span>The receipt prints (if a printer is connected) and stock is updated. The sale is saved.</span>
+    </li>
+  </ol>
+
+  <h3>Sample receipt</h3>
+  <div class="receipt">
+    <div class="r-center"><strong>NAIROBI GENERAL STORE</strong></div>
+    <div class="r-center">Tom Mboya St, Nairobi</div>
+    <div class="r-center">0712 345 678</div>
+    <div class="r-center">KRA PIN: P051234567X</div>
+    <div class="r-sep"></div>
+    <div>Receipt #: RCP-20241124-0042</div>
+    <div>Date: 24 Nov 2024  14:32</div>
+    <div>Cashier: Jane Wanjiku</div>
+    <div class="r-sep"></div>
+    <div class="r-row"><span>Bread 400g × 2</span><span>KES 120</span></div>
+    <div class="r-row"><span>Milk 500ml × 3</span><span>KES 180</span></div>
+    <div class="r-row"><span>Sugar 1kg</span><span>KES 150</span></div>
+    <div class="r-sep"></div>
+    <div class="r-row"><span>Subtotal</span><span>KES 450</span></div>
+    <div class="r-row"><span>VAT (16%)</span><span>KES 62.07</span></div>
+    <div class="r-row"><strong>TOTAL</strong><strong>KES 512</strong></div>
+    <div class="r-sep"></div>
+    <div class="r-row"><span>Cash Paid</span><span>KES 600</span></div>
+    <div class="r-row"><span>Change</span><span>KES 88</span></div>
+    <div class="r-sep"></div>
+    <div>KRA Invoice: 0000000042</div>
+    <div class="r-sep"></div>
+    <div class="r-center">Thank you for shopping with us!</div>
+    <div class="r-center">Loyalty Points: 450</div>
+  </div>
+
+  <h3>Suspending a sale</h3>
+  <p>If a customer needs to come back or you need to serve someone else first, click <strong>Suspend</strong>. The sale is saved and you can return to it at any time from the <em>Suspended Sales</em> list.</p>
+
+  <div class="tip warn">
+    <div class="tip-icon">⚠️</div>
+    <div>Voiding a completed sale requires admin or manager access. Find the sale in the sales list and use the Void option.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec4"><span class="num">4</span> Managing Products</h2>
+  <p class="lead">Go to the <strong>Products</strong> section to add, edit, or remove the items you sell.</p>
+
+  <h3>Adding a new product</h3>
+  <ol class="steps">
+    <li><strong>Click "Add Product"</strong><span>The product form opens.</span></li>
+    <li><strong>Enter the product details</strong><span>Name, buying price, selling price, and current stock are required. Barcode and SKU are optional but recommended for fast scanning.</span></li>
+    <li><strong>Set the unit of measure</strong><span>Choose from the list you configured in Settings — e.g. pcs, kg, litres.</span></li>
+    <li><strong>Set the minimum stock level</strong><span>When stock falls to or below this number, the system will alert you that you need to reorder.</span></li>
+    <li><strong>Save the product</strong><span>It immediately appears in the sales screen and is synced to any other connected workstations.</span></li>
+  </ol>
+
+  <h3>Key product fields</h3>
+  <table>
+    <thead><tr><th>Field</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Selling Price</strong></td><td>The price shown to customers on the receipt</td></tr>
+      <tr><td><strong>Buying Price</strong></td><td>What you paid the supplier — used in profit reports</td></tr>
+      <tr><td><strong>Wholesale Price</strong></td><td>A second price tier (e.g. for bulk buyers)</td></tr>
+      <tr><td><strong>Current Stock</strong></td><td>Units currently on your shelf</td></tr>
+      <tr><td><strong>Minimum Stock</strong></td><td>Triggers a low-stock alert when reached</td></tr>
+      <tr><td><strong>Tax Rate</strong></td><td>VAT applied to this product (default is your store's tax rate)</td></tr>
+      <tr><td><strong>Category</strong></td><td>Groups products for reports and easier searching</td></tr>
+    </tbody>
+  </table>
+
+  <div class="tip info">
+    <div class="tip-icon">ℹ️</div>
+    <div>You can upload a product image that will show on the sales screen, making it easier for cashiers to identify items without scanning.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec5"><span class="num">5</span> Managing Customers</h2>
+  <p class="lead">Save your repeat customers to track their purchases, offer loyalty rewards, and extend credit.</p>
+
+  <h3>Adding a customer</h3>
+  <ol class="steps">
+    <li><strong>Go to Customers</strong><span>Click the Customers section in the navigation.</span></li>
+    <li><strong>Click "Add Customer"</strong><span>Enter their name and phone number. Email is optional.</span></li>
+    <li><strong>Save</strong><span>The customer can now be attached to any sale.</span></li>
+  </ol>
+
+  <h3>Loyalty points</h3>
+  <p>When a customer is attached to a sale, they automatically earn loyalty points. By default they earn <strong>1 point per KES 1 spent</strong>. You can change this rate in Settings.</p>
+  <p>Their current points balance prints at the bottom of every receipt.</p>
+
+  <h3>Credit balance</h3>
+  <p>If you allow customers to buy on credit, their outstanding balance is tracked automatically and shown in the customer record.</p>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec6"><span class="num">6</span> Managing Stock</h2>
+  <p class="lead">BizFlow POS tracks every change to your stock automatically. You can also record manual adjustments.</p>
+
+  <h3>How stock changes</h3>
+  <table>
+    <thead><tr><th>What happens</th><th>Effect on stock</th></tr></thead>
+    <tbody>
+      <tr><td>A sale is completed</td><td>Stock decreases automatically</td></tr>
+      <tr><td>A purchase order is received</td><td>Stock increases automatically</td></tr>
+      <tr><td>You make a manual adjustment</td><td>Stock increases or decreases by the amount you enter</td></tr>
+      <tr><td>You record damaged goods</td><td>Stock decreases and is recorded as a write-off</td></tr>
+      <tr><td>A customer returns an item</td><td>Stock increases and the return is logged</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Recording a stock delivery (Purchase Order)</h3>
+  <ol class="steps">
+    <li><strong>Go to Purchases</strong><span>Click the Purchases section.</span></li>
+    <li><strong>Create a new purchase order</strong><span>Select the supplier, then add the products and quantities you ordered.</span></li>
+    <li><strong>Mark as received</strong><span>When the goods arrive, open the purchase order and mark it received. Stock levels update immediately.</span></tr></li>
+  </ol>
+
+  <h3>Low stock alerts</h3>
+  <p>The dashboard shows how many products are below their minimum stock level. The <strong>Low Stock Report</strong> lists all of them so you know what to order.</p>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec7"><span class="num">7</span> Expenses</h2>
+  <p class="lead">Record your business costs to get an accurate profit picture in reports.</p>
+
+  <h3>Adding an expense</h3>
+  <ol class="steps">
+    <li><strong>Go to Analytics</strong><span>Click the Analytics section in the navigation.</span></li>
+    <li><strong>Click "Add Expense"</strong><span>Enter the amount, category (Rent, Utilities, Salaries, etc.), date, and an optional description.</span></li>
+    <li><strong>Save</strong><span>The expense is recorded and immediately reflected in your profit reports.</span></li>
+  </ol>
+
+  <h3>Expense categories</h3>
+  <div class="grid-2">
+    <div>
+      <ul>
+        <li>Rent</li>
+        <li>Utilities</li>
+        <li>Salaries</li>
+        <li>Supplies</li>
+        <li>Maintenance</li>
+      </ul>
+    </div>
+    <div>
+      <ul>
+        <li>Transport</li>
+        <li>Marketing</li>
+        <li>Insurance</li>
+        <li>Other</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec8"><span class="num">8</span> Staff &amp; Roles</h2>
+  <p class="lead">Create separate accounts for every member of staff. Each person logs in with their own username and password, and can only access what their role allows.</p>
+
+  <div class="grid-3">
+    <div class="role-card card">
+      <div class="role-label">👑 Admin</div>
+      <ul>
+        <li>Full access to everything</li>
+        <li>Manage staff accounts</li>
+        <li>Change settings</li>
+        <li>Void sales</li>
+        <li>View all reports</li>
+      </ul>
+    </div>
+    <div class="role-card card">
+      <div class="role-label">🏪 Manager</div>
+      <ul>
+        <li>Make sales</li>
+        <li>Manage products</li>
+        <li>Manage inventory</li>
+        <li>View reports</li>
+        <li>Cannot change settings</li>
+      </ul>
+    </div>
+    <div class="role-card card">
+      <div class="role-label">💳 Cashier</div>
+      <ul>
+        <li>Make sales</li>
+        <li>Print receipts</li>
+        <li>Suspend &amp; resume sales</li>
+        <li>Attach customers</li>
+        <li>No access to reports</li>
+      </ul>
+    </div>
+  </div>
+
+  <h3>Adding a staff member</h3>
+  <ol class="steps">
+    <li><strong>Go to Settings → Users</strong><span>Click the Users tab in Settings.</span></li>
+    <li><strong>Click "Add User"</strong><span>Enter their full name, a username they will use to log in, a password, and their role.</span></li>
+    <li><strong>Save</strong><span>They can log in immediately on any workstation connected to your account.</span></li>
+  </ol>
+
+  <div class="tip warn">
+    <div class="tip-icon">⚠️</div>
+    <div><strong>Account lockout:</strong> If a staff member enters their password incorrectly 5 times, their account locks for 15 minutes. As an admin you can unlock it immediately from the Users list.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec9"><span class="num">9</span> Reports &amp; Analytics</h2>
+  <p class="lead">BizFlow POS gives you two ways to understand your business — the Reports screen for quick answers, and the Analytics screen for deeper insights.</p>
+
+  <h3>Reports</h3>
+  <p>Go to the <strong>Reports</strong> section, choose a report type, set your date range, and click <strong>Generate</strong>.</p>
+
+  <table>
+    <thead><tr><th>Report</th><th>What it tells you</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Daily Sales</strong></td><td>Everything sold today — per hour and per product</td></tr>
+      <tr><td><strong>Period Sales</strong></td><td>Total sales, discounts, tax, and grand total for any date range</td></tr>
+      <tr><td><strong>Profit Report</strong></td><td>Revenue minus cost of goods sold minus expenses = your actual profit</td></tr>
+      <tr><td><strong>Tax Report</strong></td><td>How much VAT you collected — useful for filing returns</td></tr>
+      <tr><td><strong>Best Selling Products</strong></td><td>Your top 50 products by quantity sold and revenue</td></tr>
+      <tr><td><strong>Low Stock Report</strong></td><td>All products that need restocking</td></tr>
+      <tr><td><strong>Inventory Valuation</strong></td><td>Total value of all stock at cost price</td></tr>
+      <tr><td><strong>Sales by Category</strong></td><td>Which product categories make the most money</td></tr>
+      <tr><td><strong>Sales by Payment Method</strong></td><td>Breakdown of cash, M-Pesa, card — with totals</td></tr>
+      <tr><td><strong>Cashier Performance</strong></td><td>How much each cashier has sold</td></tr>
+    </tbody>
+  </table>
+
+  <p>You can export any report as a <strong>PDF</strong> or <strong>Excel</strong> file, or print it directly.</p>
+
+  <h3>Analytics</h3>
+  <p>The Analytics section is for the business owner. It has four views:</p>
+
+  <div class="grid-2">
+    <div class="card card-blue">
+      <div class="card-title">📈 Overview</div>
+      <p style="font-size:.88rem;color:var(--text2);margin:0">Monthly bar chart of income, cost of goods, and expenses, plus a revenue-by-category donut and a daily trend line.</p>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">📋 Profit &amp; Loss</div>
+      <p style="font-size:.88rem;color:var(--text2);margin:0">A full statement from gross revenue down to net profit, colour-coded green (positive) and red (negative).</p>
+    </div>
+    <div class="card card-amber">
+      <div class="card-title">🛒 Market Basket</div>
+      <p style="font-size:.88rem;color:var(--text2);margin:0">Shows which products customers tend to buy together — useful for arranging your shelves or running promotions.</p>
+    </div>
+    <div class="card" style="border-left:4px solid var(--violet)">
+      <div class="card-title" style="color:var(--violet)">🔥 Demand Heatmap</div>
+      <p style="font-size:.88rem;color:var(--text2);margin:0">Shows your busiest hours and days of the week — so you know when to have extra staff.</p>
+    </div>
+  </div>
+
+  <div class="tip info">
+    <div class="tip-icon">ℹ️</div>
+    <div>Select your date range at the top of the Analytics screen, then click <strong>Analyse</strong> to load all four views at once.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec10"><span class="num">10</span> KRA Tax Invoicing (eTIMS)</h2>
+  <p class="lead">If your business is VAT-registered, BizFlow POS automatically submits every tax invoice to KRA's eTIMS system after each sale — no manual work required.</p>
+
+  <h3>How it works</h3>
+  <div class="flow">
+    <span class="flow-step">Complete a sale</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step amber">Syncs to cloud</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step">Sent to KRA</span>
+    <span class="flow-arrow">→</span>
+    <span class="flow-step green">KRA invoice number on receipt</span>
+  </div>
+
+  <p>Once your KRA credentials are set up by BizFlow, every completed sale is sent to KRA within seconds. The KRA invoice number prints on the customer receipt automatically.</p>
+
+  <h3>What your receipt shows</h3>
+  <div class="receipt">
+    <div class="r-sep"></div>
+    <div>KRA Invoice: 0000000042</div>
+    <div>eTIMS: Submitted to KRA</div>
+    <div class="r-sep"></div>
+  </div>
+  <p>If the invoice is still being sent (e.g. the system was briefly offline), the receipt shows <em>"Pending KRA submission"</em> and the invoice number is added the next time you are online.</p>
+
+  <h3>Setting up eTIMS</h3>
+  <div class="tip warn">
+    <div class="tip-icon">⚠️</div>
+    <div>eTIMS setup is done once per business by the BizFlow system administrator. If you are a shop owner, ask your BizFlow provider to set this up for you.</div>
+  </div>
+
+  <p>What needs to happen (usually done for you):</p>
+  <ol>
+    <li>Your business must be VAT-registered with KRA</li>
+    <li>Your business must be onboarded to eTIMS (through iTax or at a KRA office)</li>
+    <li>Your KRA PIN and branch details are entered into BizFlow by the administrator</li>
+    <li>The connection to KRA is tested and activated — from that point, all sales submit automatically</li>
+  </ol>
+
+  <h3>eTIMS settings on your POS</h3>
+  <p>Go to <strong>Settings → eTIMS / KRA</strong>:</p>
+  <table>
+    <thead><tr><th>Setting</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>Enable eTIMS</td><td>Turn this on to show KRA invoice details on receipts</td></tr>
+      <tr><td>KRA PIN</td><td>Enter your business's KRA PIN number — this prints on all receipts</td></tr>
+      <tr><td>Status</td><td>Shows whether invoices are being submitted successfully</td></tr>
+    </tbody>
+  </table>
+
+  <h3>eTIMS status meanings</h3>
+  <table>
+    <thead><tr><th>Status shown</th><th>What it means</th></tr></thead>
+    <tbody>
+      <tr><td><span class="badge badge-green">Active — submitting</span></td><td>Everything is working. Invoices are going to KRA.</td></tr>
+      <tr><td><span class="badge badge-amber">Pending submission</span></td><td>Invoices are queued and will be sent on the next sync.</td></tr>
+      <tr><td><span class="badge badge-red">Action needed</span></td><td>Some invoices failed. Contact your BizFlow provider.</td></tr>
+      <tr><td><span class="badge badge-grey">Disabled</span></td><td>eTIMS is turned off. Enable it in Settings.</td></tr>
+    </tbody>
+  </table>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec11"><span class="num">11</span> Settings &amp; Customisation</h2>
+  <p class="lead">Go to <strong>Settings</strong> from the navigation menu. Changes take effect immediately after you click <strong>Save Settings</strong>.</p>
+
+  <h3>Store Info</h3>
+  <p>Update your shop name, address, phone number, and logo. These appear on every receipt.</p>
+
+  <h3>Receipt</h3>
+  <p>Choose what prints on your receipts:</p>
+  <ul>
+    <li>Custom header and footer messages</li>
+    <li>Show or hide VAT breakdown</li>
+    <li>Show or hide customer name</li>
+    <li>Show or hide loyalty points balance</li>
+    <li>QR code or barcode of the receipt number</li>
+    <li>Cashier name</li>
+  </ul>
+
+  <h3>Printer</h3>
+  <p>Select your thermal receipt printer from the list. Choose your paper width — <strong>58mm</strong> (small roll) or <strong>80mm</strong> (standard roll).</p>
+
+  <h3>Tax &amp; Loyalty</h3>
+  <ul>
+    <li><strong>Tax Rate</strong> — set to 16% for Kenya VAT. Change only if your products are exempt.</li>
+    <li><strong>Loyalty Rate</strong> — how many points customers earn per KES 1 spent (default: 1 point per KES 1).</li>
+  </ul>
+
+  <h3>Units of Measure</h3>
+  <p>Add the units of measure that apply to your products (kg, litres, boxes, etc.).</p>
+  <ol class="steps">
+    <li><strong>Click "Add Unit"</strong><span>A dialog box appears.</span></li>
+    <li><strong>Enter the unit name and abbreviation</strong><span>E.g. "kilograms" and "kg".</span></li>
+    <li><strong>Click OK, then Save Settings</strong><span>The unit is now available when adding products.</span></li>
+  </ol>
+
+  <h3>Sync</h3>
+  <p>This is where you enter the connection details for your cloud account. Your BizFlow provider will give you the URL, username, and password. Once set up, sync happens automatically every few seconds when you are online.</p>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec12"><span class="num">12</span> Backup &amp; Data Safety</h2>
+  <p class="lead">Your data is protected in two ways — a local backup on your computer and automatic cloud sync.</p>
+
+  <div class="grid-2">
+    <div class="card card-blue">
+      <div class="card-title">☁️ Cloud Sync (automatic)</div>
+      <p style="font-size:.88rem;color:var(--text2);margin:0">Every sale, product change, and customer update is automatically uploaded to the cloud when you are online. If your computer is lost or damaged, your data is safe.</p>
+    </div>
+    <div class="card card-green">
+      <div class="card-title">💾 Local Backup (scheduled)</div>
+      <p style="font-size:.88rem;color:var(--text2);margin:0">BizFlow creates a backup file of your local database every night at a time you set. Store this on a USB drive or external hard disk for extra safety.</p>
+    </div>
+  </div>
+
+  <h3>Setting up your backup</h3>
+  <ol class="steps">
+    <li><strong>Go to Settings → Backup</strong><span>Choose the folder where backups will be saved.</span></li>
+    <li><strong>Set the backup time</strong><span>Default is 11:00 PM each night — a time when the shop is closed.</span></li>
+    <li><strong>Save Settings</strong><span>Backups will run automatically every night.</span></li>
+  </ol>
+
+  <div class="tip warn">
+    <div class="tip-icon">⚠️</div>
+    <div>Keep at least one copy of your backup on a device that is physically separate from your computer — a USB drive or an external hard disk stored safely.</div>
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="sec13"><span class="num">13</span> Common Problems</h2>
+
+  <table>
+    <thead><tr><th>Problem</th><th>What to do</th></tr></thead>
+    <tbody>
+      <tr><td>I cannot log in to my account</td><td>Check your username and password. If you've tried 5 times, wait 15 minutes then try again. Ask an admin to unlock your account if needed.</td></tr>
+      <tr><td>The receipt is not printing</td><td>Check the printer is turned on, paper is loaded, and the correct printer is selected in Settings → Printer. Try printing a test page.</td></tr>
+      <tr><td>A product is not appearing in the sales screen</td><td>Check that the product is set to "active" and the status is not "inactive" in the Products list.</td></tr>
+      <tr><td>Stock numbers look wrong</td><td>Go to Inventory Movements to see a full history of every change. This will show you where the discrepancy came from.</td></tr>
+      <tr><td>The app says "Offline"</td><td>Check your internet connection. Sales still work offline — they will sync automatically when you reconnect.</td></tr>
+      <tr><td>My receipt shows "Pending KRA submission"</td><td>The invoice hasn't been sent to KRA yet. This happens when you are offline. It will send automatically once you reconnect.</td></tr>
+      <tr><td>eTIMS shows "Action needed"</td><td>Some invoices failed to submit to KRA. Contact your BizFlow provider — they can retry the submission.</td></tr>
+      <tr><td>A staff account is locked</td><td>Log in with your admin account, go to Settings → Users, find the account with a "Locked" badge, and click Unlock.</td></tr>
+      <tr><td>I need to issue a refund</td><td>Find the original sale in the Sales list, open it, and use the Void/Refund option. This requires admin or manager access.</td></tr>
+      <tr><td>I cannot find a product when scanning</td><td>Check that the product has the correct barcode saved. Open the product and re-scan the barcode into the barcode field, then save.</td></tr>
+    </tbody>
+  </table>
+
+  <hr>
+
+  <!-- ══════════════════════════════════════════════════════ -->
+  <h2 id="secA"><span class="num">★</span> Quick Reference</h2>
+
+  <h3>Keyboard Shortcuts</h3>
+  <table>
+    <thead><tr><th>Key</th><th>What it does</th></tr></thead>
+    <tbody>
+      <tr><td><code>F1</code></td><td>Search for a product</td></tr>
+      <tr><td><code>F2</code></td><td>Open payment / charge screen</td></tr>
+      <tr><td><code>F3</code></td><td>Suspend the current sale</td></tr>
+      <tr><td><code>F4</code></td><td>Open the suspended sales list</td></tr>
+      <tr><td><code>F5</code></td><td>Refresh the current screen</td></tr>
+      <tr><td><code>Ctrl + P</code></td><td>Print receipt</td></tr>
+      <tr><td><code>Ctrl + S</code></td><td>Save (in forms)</td></tr>
+      <tr><td><code>Esc</code></td><td>Cancel or close a dialog</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Payment methods</h3>
+  <table>
+    <thead><tr><th>Method</th><th>What to enter</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Cash</strong></td><td>Amount the customer hands you — the system calculates change</td></tr>
+      <tr><td><strong>M-Pesa</strong></td><td>The M-Pesa confirmation code (e.g. QHJ4X2TYUI)</td></tr>
+      <tr><td><strong>Card</strong></td><td>Swipe/tap on your card machine, then enter the reference number</td></tr>
+      <tr><td><strong>Credit</strong></td><td>Customer buys on credit — added to their credit balance</td></tr>
+    </tbody>
+  </table>
+
+  <h3>Contact &amp; Support</h3>
+  <div class="card card-blue">
+    <p style="margin:0">For help with BizFlow POS, contact your BizFlow provider. They can assist with license issues, cloud sync problems, KRA eTIMS setup, and account management.</p>
+  </div>
+
+  <div class="footer-note">
+    BizFlow POS v2.0.0 · User Guide · November 2026
+  </div>
+
+</main>
+</div>
+
+<script>
+// Dark mode
+function toggleTheme(){
+  const d=document.documentElement;
+  const dark=d.classList.toggle('dark');
+  localStorage.setItem('guide_theme',dark?'dark':'light');
+  document.querySelector('.theme-toggle').textContent=dark?'☀️':'🌙';
+}
+(function(){
+  if(localStorage.getItem('guide_theme')==='dark'){
+    document.documentElement.classList.add('dark');
+    document.querySelector('.theme-toggle').textContent='☀️';
+  }
+})();
+
+// Sidebar scroll spy
+const sections=document.querySelectorAll('h2[id]');
+const links=document.querySelectorAll('.sidebar nav a');
+function spy(){
+  let cur='';
+  sections.forEach(s=>{if(window.scrollY>=s.offsetTop-120)cur=s.id;});
+  links.forEach(l=>{l.classList.toggle('active',l.getAttribute('href')==='#'+cur);});
+}
+window.addEventListener('scroll',spy,{passive:true});
+spy();
+</script>
+</body>
+</html>

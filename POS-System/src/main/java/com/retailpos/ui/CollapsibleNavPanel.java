@@ -247,7 +247,7 @@ public class CollapsibleNavPanel extends JPanel {
     private JButton buildToggleButton() {
         JButton btn = new JButton("«");
         btn.setToolTipText("Collapse navigation  [Ctrl+\\]");
-        btn.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        btn.setFont(C5Fonts.interSemiBold(16));
         btn.setForeground(navMuted());
         btn.setBackground(toggleBg());
         btn.setOpaque(true);
@@ -377,7 +377,7 @@ public class CollapsibleNavPanel extends JPanel {
             if (labelAlpha > 0.01f) {
                 g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, labelAlpha));
                 g2.setColor(active ? Color.WHITE : navText());
-                g2.setFont(new Font("Segoe UI", active ? Font.BOLD : Font.PLAIN, 13));
+                g2.setFont(active ? C5Fonts.interSemiBold(13) : C5Fonts.inter(13));
                 FontMetrics fm = g2.getFontMetrics();
                 int textX = iconX + iconSize + 10;
                 int textY = (h + fm.getAscent() - fm.getDescent()) / 2;

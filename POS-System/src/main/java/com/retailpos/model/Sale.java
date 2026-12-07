@@ -21,6 +21,10 @@ public class Sale {
     private String paymentReference;
     private String status; // COMPLETED / VOIDED / SUSPENDED
     private String syncStatus;
+    // ── eTIMS / KRA fields (synced from backend) ───────────────────────────────
+    private String etimsStatus;  // PENDING / SUBMITTED / FAILED / EXEMPT
+    private String etimsRcptNo; // KRA-assigned invoice number
+    private String etimsSign;    // KRA verification signature
     private LocalDateTime createdAt;
     private LocalDateTime updatedAt;
 
@@ -98,6 +102,12 @@ public class Sale {
     public void setStatus(String status) { this.status = status; }
     public String getSyncStatus() { return syncStatus; }
     public void setSyncStatus(String syncStatus) { this.syncStatus = syncStatus; }
+    public String getEtimsStatus() { return etimsStatus; }
+    public void setEtimsStatus(String etimsStatus) { this.etimsStatus = etimsStatus; }
+    public String getEtimsRcptNo() { return etimsRcptNo; }
+    public void setEtimsRcptNo(String etimsRcptNo) { this.etimsRcptNo = etimsRcptNo; }
+    public String getEtimsSign() { return etimsSign; }
+    public void setEtimsSign(String etimsSign) { this.etimsSign = etimsSign; }
     public LocalDateTime getCreatedAt() { return createdAt; }
     public void setCreatedAt(LocalDateTime createdAt) { this.createdAt = createdAt; }
     public LocalDateTime getUpdatedAt() { return updatedAt; }

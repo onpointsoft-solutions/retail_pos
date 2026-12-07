@@ -1,17 +1,17 @@
-## 🍽️ Mobile Meals POS System - Maven Project
+## 🌙 C5 Place Home Ground POS System
 
-A professional Point of Sale system built with Maven, featuring **Mobile Meals brand colors** and modern UI design that seamlessly integrates with the existing web and mobile applications.
+A premium Point of Sale system built with Maven, featuring **dark nightlife aesthetics** optimized for low-light bar environments with elegant typography and high-contrast colors.
 
 ---
 
 ## ✨ **Key Features**
 
-### 🎨 **Mobile Meals Brand Integration**
-- **Exact Color Matching** - Primary blue (#2980b9) and complementary colors
-- **Consistent Theming** - Matches web and mobile app design
-- **Modern UI Framework** - FlatLaf with custom Mobile Meals theme
-- **Material Design Icons** - Professional iconography throughout
-- **Responsive Design** - Adapts to different screen sizes
+### 🎨 **Premium Nightlife Design**
+- **Dark-First Color Palette** - Deep Wine (#4A0E1E) and Whiskey Amber (#D98E04) on Charcoal Black
+- **Custom Typography** - Outfit for headings, Inter for UI with tabular digits for money
+- **Optimized for Low Light** - High contrast and large touch targets
+- **Modern UI Framework** - FlatLaf Dark with C5 custom theme
+- **Sleek & Readable** - Professional bar and lounge experience
 
 ### 📊 **Complete POS Functionality**
 - **📊 Dashboard** - Real-time statistics and analytics

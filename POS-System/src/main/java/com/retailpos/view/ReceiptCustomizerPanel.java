@@ -5,7 +5,9 @@ import com.retailpos.model.Sale;
 import com.retailpos.repository.SettingsRepository;
 import com.retailpos.service.PrintService;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.util.AuditLogger;
 import com.retailpos.service.AuthService;
 
@@ -139,7 +141,7 @@ public class ReceiptCustomizerPanel extends JPanel {
         trailingRow.setOpaque(false);
         trailingRow.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel trailingLbl = new JLabel("Trailing blank lines (tear-off margin):");
-        trailingLbl.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        trailingLbl.setFont(C5Fonts.inter(12));
         trailingLbl.setForeground(RetailThemeManager.TEXT_MUTED);
         trailingSpinner = new JSpinner(new SpinnerNumberModel(
             settings.getReceiptTrailingLines(), 0, 10, 1));
@@ -179,7 +181,7 @@ public class ReceiptCustomizerPanel extends JPanel {
             new EmptyBorder(12, 12, 12, 12)));
 
         JLabel title = new JLabel("Live Preview");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        title.setFont(C5Fonts.interSemiBold(13));
         title.setForeground(RetailThemeManager.TEXT);
         wrapper.add(title, BorderLayout.NORTH);
 
@@ -189,7 +191,7 @@ public class ReceiptCustomizerPanel extends JPanel {
         wrapper.add(scroll, BorderLayout.CENTER);
 
         JLabel hint = new JLabel("Preview is approximate. Actual thermal output depends on printer.");
-        hint.setFont(new Font("Segoe UI", Font.ITALIC, 10));
+        hint.setFont(C5Fonts.inter(Font.ITALIC, 10));
         hint.setForeground(RetailThemeManager.TEXT_MUTED);
         wrapper.add(hint, BorderLayout.SOUTH);
 
@@ -257,7 +259,7 @@ public class ReceiptCustomizerPanel extends JPanel {
 
     private JLabel sectionLabel(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        l.setFont(C5Fonts.interSemiBold(12));
         l.setForeground(RetailThemeManager.PRIMARY);
         l.setAlignmentX(Component.LEFT_ALIGNMENT);
         l.setBorder(new EmptyBorder(10, 0, 2, 0));
@@ -277,7 +279,7 @@ public class ReceiptCustomizerPanel extends JPanel {
         row.setAlignmentX(Component.LEFT_ALIGNMENT);
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
         JLabel lbl = new JLabel(labelText);
-        lbl.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        lbl.setFont(C5Fonts.inter(11));
         lbl.setForeground(RetailThemeManager.TEXT_MUTED);
         row.add(lbl, BorderLayout.NORTH);
         row.add(field, BorderLayout.CENTER);
@@ -289,7 +291,7 @@ public class ReceiptCustomizerPanel extends JPanel {
     private JCheckBox check(String label) {
         JCheckBox cb = new JCheckBox(label);
         cb.setOpaque(false);
-        cb.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        cb.setFont(C5Fonts.inter(12));
         cb.setForeground(RetailThemeManager.TEXT);
         cb.setAlignmentX(Component.LEFT_ALIGNMENT);
         return cb;

@@ -4,7 +4,9 @@ import com.retailpos.model.Customer;
 import com.retailpos.repository.CustomerRepository;
 import com.retailpos.service.ReportService;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.border.LineBorder;
@@ -177,7 +179,7 @@ public class CustomersPanel extends JPanel implements com.retailpos.ui.Refreshab
     private JTextField formRow(JPanel p, GridBagConstraints g, int row, String label) {
         g.gridx = 0; g.gridy = row; g.weightx = 0;
         JLabel l = new JLabel(label);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        l.setFont(C5Fonts.interSemiBold(12));
         p.add(l, g);
         g.gridy = row + 1; g.weightx = 1;
         JTextField f = RetailThemeManager.styledField();
@@ -247,10 +249,10 @@ public class CustomersPanel extends JPanel implements com.retailpos.ui.Refreshab
         nameBlock.setOpaque(false);
         nameBlock.setLayout(new BoxLayout(nameBlock, BoxLayout.Y_AXIS));
         JLabel nameLbl = new JLabel(customer.getName());
-        nameLbl.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        nameLbl.setFont(C5Fonts.outfitSemiBold(20));
         nameLbl.setForeground(Color.WHITE);
         JLabel phoneLbl = new JLabel(customer.getPhone() != null ? customer.getPhone() : "No phone");
-        phoneLbl.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        phoneLbl.setFont(C5Fonts.inter(12));
         phoneLbl.setForeground(new Color(148, 163, 184));
         nameBlock.add(nameLbl);
         nameBlock.add(Box.createVerticalStrut(2));
@@ -272,7 +274,7 @@ public class CustomersPanel extends JPanel implements com.retailpos.ui.Refreshab
             badge.setBackground(new Color(5, 150, 105));
         }
         badge.setForeground(Color.WHITE);
-        badge.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        badge.setFont(C5Fonts.interSemiBold(11));
         badge.setOpaque(true);
         badge.setBorder(new EmptyBorder(4, 10, 4, 10));
         JPanel badgeWrap = new JPanel(new FlowLayout(FlowLayout.RIGHT, 0, 0));
@@ -311,7 +313,7 @@ public class CustomersPanel extends JPanel implements com.retailpos.ui.Refreshab
         JPanel leftCard = card("Top Products");
         leftCard.setLayout(new BorderLayout(0, 8));
         JLabel topHint = new JLabel("Quantity purchased (all time)");
-        topHint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        topHint.setFont(C5Fonts.inter(Font.ITALIC, 11));
         topHint.setForeground(RetailThemeManager.TEXT_MUTED);
         leftCard.add(topHint,  BorderLayout.NORTH);
         leftCard.add(barChart, BorderLayout.CENTER);
@@ -410,7 +412,7 @@ public class CustomersPanel extends JPanel implements com.retailpos.ui.Refreshab
             new LineBorder(RetailThemeManager.BORDER, 1, true),
             new EmptyBorder(12, 12, 12, 12)));
         JLabel t = new JLabel(title);
-        t.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        t.setFont(C5Fonts.interSemiBold(13));
         t.setForeground(RetailThemeManager.TEXT);
         p.add(t, BorderLayout.NORTH);
         return p;
@@ -418,10 +420,10 @@ public class CustomersPanel extends JPanel implements com.retailpos.ui.Refreshab
 
     private void addStat(JPanel grid, String label, String value) {
         JLabel lbl = new JLabel(label);
-        lbl.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        lbl.setFont(C5Fonts.inter(11));
         lbl.setForeground(RetailThemeManager.TEXT_MUTED);
         JLabel val = new JLabel(value);
-        val.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        val.setFont(C5Fonts.interSemiBold(12));
         val.setForeground(RetailThemeManager.TEXT);
         grid.add(lbl);
         grid.add(val);
@@ -453,7 +455,7 @@ public class CustomersPanel extends JPanel implements com.retailpos.ui.Refreshab
             super.paintComponent(g);
             if (labels.isEmpty()) {
                 g.setColor(RetailThemeManager.TEXT_MUTED);
-                g.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+                g.setFont(C5Fonts.inter(Font.ITALIC, 11));
                 g.drawString("No data", 10, getHeight() / 2);
                 return;
             }
@@ -466,7 +468,7 @@ public class CustomersPanel extends JPanel implements com.retailpos.ui.Refreshab
             int barAreaW = getWidth() - labelW - 40;
             int barH = 18;
             int rowH = 30;
-            Font font = new Font("Segoe UI", Font.PLAIN, 11);
+            Font font = C5Fonts.inter(11);
             g2.setFont(font);
             FontMetrics fm = g2.getFontMetrics();
 

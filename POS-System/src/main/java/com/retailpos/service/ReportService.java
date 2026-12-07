@@ -140,7 +140,47 @@ public class ReportService {
     }
 
     public Map<String, Object> getSalesByPaymentMethod(LocalDate from, LocalDate to) throws Exception {
-        Map<String, Object> report = generatePeriodReport(from, to);
+        LocalDateTime start = from.atStartOfDay();
+        LocalDateTime end   = to.atTime(23, 59, 59);
+        Map<String, Object> report = new LinkedHashMap<>();
+        List<Map<String, Object>> rows = new ArrayList<>();
+
+        String sql =
+            "SELECT payment_method, " +
+            "  COUNT(*)               AS transaction_count, " +
+            "  COALESCE(SUM(subtotal),0)     AS subtotal, " +
+            "  COALESCE(SUM(discount_amount),0) AS discount, " +
+            "  COALESCE(SUM(tax_amount),0)   AS tax, " +
+            "  COALESCE(SUM(grand_total),0)  AS total, " +
+            "  COALESCE(SUM(cash_tendered),0) AS cash_tendered, " +
+            "  COALESCE(SUM(change_amount),0) AS change_given " +
+            "FROM sales " +
+            "WHERE status='COMPLETED' AND created_at >= ? AND created_at <= ? " +
+            "GROUP BY payment_method " +
+            "ORDER BY total DESC";
+
+        try (Connection c = DatabaseManager.getConnection();
+             PreparedStatement ps = c.prepareStatement(sql)) {
+            ps.setString(1, start.toString());
+            ps.setString(2, end.toString());
+            ResultSet r = ps.executeQuery();
+            while (r.next()) {
+                Map<String, Object> row = new LinkedHashMap<>();
+                row.put("payment_method", r.getString("payment_method"));
+                row.put("transactions", r.getInt("transaction_count"));
+                row.put("subtotal", r.getDouble("subtotal"));
+                row.put("discount", r.getDouble("discount"));
+                row.put("tax", r.getDouble("tax"));
+                row.put("total", r.getDouble("total"));
+                row.put("cash_tendered", r.getDouble("cash_tendered"));
+                row.put("change_given", r.getDouble("change_given"));
+                rows.add(row);
+            }
+        }
+
+        report.put("payment_methods", rows);
+        report.put("from", from.toString());
+        report.put("to", to.toString());
         return report;
     }
 

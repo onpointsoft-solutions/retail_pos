@@ -5,6 +5,7 @@ import com.retailpos.model.ReportTemplate;
 import com.retailpos.repository.SettingsRepository;
 import com.retailpos.service.ReportTemplateManager;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.util.AppPaths;
 
 import javax.swing.*;
@@ -97,10 +98,10 @@ public class ReportTemplateDialog extends JDialog {
         header.setBackground(new Color(15, 23, 42));
         header.setBorder(new EmptyBorder(14, 20, 14, 20));
         JLabel title = new JLabel("Report Template Manager");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        title.setFont(C5Fonts.outfitSemiBold(20));
         title.setForeground(Color.WHITE);
         JLabel sub = new JLabel("Choose an official template or create your own branded layout");
-        sub.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        sub.setFont(C5Fonts.inter(12));
         sub.setForeground(new Color(148, 163, 184));
         JPanel tb = new JPanel(); tb.setOpaque(false);
         tb.setLayout(new BoxLayout(tb, BoxLayout.Y_AXIS));
@@ -167,13 +168,13 @@ public class ReportTemplateDialog extends JDialog {
             new EmptyBorder(12, 12, 12, 12)));
 
         JLabel lbl = new JLabel("Templates");
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lbl.setFont(C5Fonts.interSemiBold(13));
         lbl.setForeground(RetailThemeManager.TEXT);
         panel.add(lbl, BorderLayout.NORTH);
 
         listModel = new DefaultListModel<>();
         templateList = new JList<>(listModel);
-        templateList.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        templateList.setFont(C5Fonts.inter(13));
         templateList.setBackground(RetailThemeManager.CARD_BG);
         templateList.setForeground(RetailThemeManager.TEXT);
         templateList.setSelectionBackground(RetailThemeManager.PRIMARY);
@@ -223,7 +224,7 @@ public class ReportTemplateDialog extends JDialog {
         logoRow.setOpaque(false);
         logoRow.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel logoLbl = new JLabel("Logo override path:");
-        logoLbl.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        logoLbl.setFont(C5Fonts.inter(12));
         logoLbl.setForeground(RetailThemeManager.TEXT_MUTED);
         JTextField logoField = styledField();
         logoField.setPreferredSize(new Dimension(160, 32));
@@ -273,7 +274,7 @@ public class ReportTemplateDialog extends JDialog {
         bodySizeSpinner   = sizeSpinner(6, 14,  8);
         bodyBoldCb        = new JCheckBox("Bold body");
         bodyBoldCb.setOpaque(false);
-        bodyBoldCb.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        bodyBoldCb.setFont(C5Fonts.inter(12));
         bodyBoldCb.addActionListener(e -> triggerPreview());
         typoRow.add(labelFor("Title pt:")); typoRow.add(titleSizeSpinner);
         typoRow.add(labelFor("Header pt:")); typoRow.add(headerSizeSpinner);
@@ -315,7 +316,7 @@ public class ReportTemplateDialog extends JDialog {
             new EmptyBorder(12, 12, 12, 12)));
 
         JLabel lbl = new JLabel("Live Preview");
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lbl.setFont(C5Fonts.interSemiBold(13));
         lbl.setForeground(RetailThemeManager.TEXT);
         lbl.setBorder(new EmptyBorder(0, 0, 8, 0));
         wrapper.add(lbl, BorderLayout.NORTH);
@@ -329,7 +330,7 @@ public class ReportTemplateDialog extends JDialog {
         wrapper.add(scroll, BorderLayout.CENTER);
 
         JLabel hint = new JLabel("Preview is approximate — actual output may vary.");
-        hint.setFont(new Font("Segoe UI", Font.ITALIC, 10));
+        hint.setFont(C5Fonts.inter(Font.ITALIC, 10));
         hint.setForeground(RetailThemeManager.TEXT_MUTED);
         hint.setBorder(new EmptyBorder(6, 0, 0, 0));
         wrapper.add(hint, BorderLayout.SOUTH);
@@ -553,7 +554,7 @@ public class ReportTemplateDialog extends JDialog {
 
     private JLabel sectionLabel(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        l.setFont(C5Fonts.interSemiBold(12));
         l.setForeground(RetailThemeManager.PRIMARY);
         l.setAlignmentX(Component.LEFT_ALIGNMENT);
         l.setBorder(new EmptyBorder(8, 0, 2, 0));
@@ -574,7 +575,7 @@ public class ReportTemplateDialog extends JDialog {
         row.setAlignmentX(Component.LEFT_ALIGNMENT);
         row.setMaximumSize(new Dimension(Integer.MAX_VALUE, 56));
         JLabel lbl = new JLabel(labelText);
-        lbl.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        lbl.setFont(C5Fonts.inter(11));
         lbl.setForeground(RetailThemeManager.TEXT_MUTED);
         row.add(lbl, BorderLayout.NORTH);
         row.add(field, BorderLayout.CENTER);
@@ -587,7 +588,7 @@ public class ReportTemplateDialog extends JDialog {
 
     private JLabel labelFor(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        l.setFont(C5Fonts.inter(12));
         l.setForeground(RetailThemeManager.TEXT_MUTED);
         return l;
     }
@@ -602,7 +603,7 @@ public class ReportTemplateDialog extends JDialog {
     private JCheckBox check(String label) {
         JCheckBox cb = new JCheckBox(label);
         cb.setOpaque(false);
-        cb.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        cb.setFont(C5Fonts.inter(12));
         cb.setForeground(RetailThemeManager.TEXT);
         cb.addActionListener(e -> triggerPreview());
         return cb;
@@ -635,7 +636,7 @@ public class ReportTemplateDialog extends JDialog {
         JPanel row = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 2));
         row.setOpaque(false);
         JLabel lbl = new JLabel(label);
-        lbl.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lbl.setFont(C5Fonts.inter(12));
         lbl.setForeground(RetailThemeManager.TEXT_MUTED);
         row.add(swatch);
         row.add(lbl);
@@ -764,7 +765,7 @@ public class ReportTemplateDialog extends JDialog {
 
             // ── Company name ──────────────────────────────────────────────────
             String company = (template.getCompanyNameOverride().isBlank())
-                ? (settings != null ? settings.getStoreName() : "BizFlow POS")
+                ? (settings != null ? settings.getStoreName() : "C5 Place Home Ground")
                 : template.getCompanyNameOverride();
 
             g2.setColor(ReportTemplate.parseHex(template.getTitleFgHex()));
@@ -863,7 +864,7 @@ public class ReportTemplateDialog extends JDialog {
             if (!template.getWatermarkText().isBlank()) {
                 g2.setComposite(AlphaComposite.getInstance(AlphaComposite.SRC_OVER, 0.12f));
                 g2.setColor(Color.BLACK);
-                g2.setFont(new Font("Segoe UI", Font.BOLD, 28));
+                g2.setFont(C5Fonts.outfitBold(28));
                 java.awt.geom.AffineTransform orig = g2.getTransform();
                 g2.rotate(Math.toRadians(-30), W / 2.0, getHeight() / 2.0);
                 FontMetrics wfm = g2.getFontMetrics();

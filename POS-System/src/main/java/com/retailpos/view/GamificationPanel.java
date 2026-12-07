@@ -6,7 +6,9 @@ import com.retailpos.repository.SettingsRepository;
 import com.retailpos.service.ReportService;
 import com.retailpos.service.SaleService;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -95,10 +97,10 @@ public class GamificationPanel extends JPanel
         titleBlock.setOpaque(false);
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
         JLabel title = new JLabel("🏆  Cashier Leaderboard");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        title.setFont(C5Fonts.outfitSemiBold(22));
         title.setForeground(Color.WHITE);
         dateLabel = new JLabel(LocalDate.now().format(DAY_FMT));
-        dateLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        dateLabel.setFont(C5Fonts.inter(12));
         dateLabel.setForeground(new Color(148, 163, 184));
         titleBlock.add(title);
         titleBlock.add(Box.createVerticalStrut(3));
@@ -152,7 +154,7 @@ public class GamificationPanel extends JPanel
         achievementsPanel.setBackground(new Color(15, 23, 42));
         achievementsPanel.setBorder(new EmptyBorder(4, 12, 4, 12));
         JLabel achTitle = new JLabel("Achievements:");
-        achTitle.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        achTitle.setFont(C5Fonts.interSemiBold(11));
         achTitle.setForeground(new Color(148, 163, 184));
         achievementsPanel.add(achTitle);
 
@@ -170,7 +172,7 @@ public class GamificationPanel extends JPanel
         statusBar.setBorder(javax.swing.BorderFactory.createMatteBorder(
             1, 0, 0, 0, RetailThemeManager.BORDER));
         statusLabel = new JLabel("Loading leaderboard…");
-        statusLabel.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        statusLabel.setFont(C5Fonts.inter(Font.ITALIC, 11));
         statusLabel.setForeground(RetailThemeManager.TEXT_MUTED);
         statusBar.add(statusLabel);
         add(statusBar, BorderLayout.SOUTH);
@@ -312,7 +314,7 @@ public class GamificationPanel extends JPanel
 
         // Add badge label to achievements strip
         JLabel badge = new JLabel(emoji + "  " + title);
-        badge.setFont(new Font("Segoe UI Emoji", Font.BOLD, 11));
+        badge.setFont(C5Fonts.interSemiBold(11));
         badge.setForeground(Color.WHITE);
         badge.setBackground(bg);
         badge.setOpaque(true);
@@ -345,7 +347,7 @@ public class GamificationPanel extends JPanel
         content.setBackground(RetailThemeManager.SURFACE);
 
         JLabel hint = new JLabel("Set a daily revenue target (KES) per cashier.");
-        hint.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        hint.setFont(C5Fonts.inter(Font.ITALIC, 12));
         hint.setForeground(RetailThemeManager.TEXT_MUTED);
         content.add(hint, BorderLayout.NORTH);
 
@@ -377,7 +379,7 @@ public class GamificationPanel extends JPanel
                             row.setOpaque(false);
                             row.setBorder(new EmptyBorder(4, 0, 4, 0));
                             JLabel nameLbl = new JLabel(name);
-                            nameLbl.setFont(new Font("Segoe UI", Font.BOLD, 12));
+                            nameLbl.setFont(C5Fonts.interSemiBold(12));
                             nameLbl.setPreferredSize(new Dimension(160, 32));
                             JTextField tf = RetailThemeManager.styledField();
                             tf.setText(String.format("%.2f", cur));
@@ -440,7 +442,7 @@ public class GamificationPanel extends JPanel
                 JTable table, Object value, boolean selected, boolean focused, int row, int col) {
             int rank = value instanceof Number ? ((Number) value).intValue() : -1;
             JLabel lbl = new JLabel(rank > 0 ? String.valueOf(rank) : "—", SwingConstants.CENTER);
-            lbl.setFont(new Font("Segoe UI", Font.BOLD, 14));
+            lbl.setFont(C5Fonts.interSemiBold(14));
             lbl.setOpaque(true);
 
             Color bg = selected ? table.getSelectionBackground() : table.getBackground();
@@ -473,7 +475,7 @@ public class GamificationPanel extends JPanel
             bar.setValue(pct);
             bar.setString(pct + "%");
             bar.setStringPainted(true);
-            bar.setFont(new Font("Segoe UI", Font.BOLD, 11));
+            bar.setFont(C5Fonts.interSemiBold(11));
             Color fg = pct >= 100 ? new Color(5, 150, 105)
                      : pct >= 50  ? new Color(234, 179, 8)
                                   : new Color(220, 38, 38);

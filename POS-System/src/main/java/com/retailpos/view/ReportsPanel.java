@@ -6,7 +6,9 @@ import com.retailpos.repository.SettingsRepository;
 import com.retailpos.service.ReportService;
 import com.retailpos.service.ReportTemplateManager;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -65,7 +67,7 @@ public class ReportsPanel extends JPanel implements com.retailpos.ui.Refreshable
             new EmptyBorder(8, 12, 8, 12)));
 
         reportTypeCombo = new JComboBox<>(REPORT_TYPES);
-        reportTypeCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        reportTypeCombo.setFont(C5Fonts.inter(13));
         reportTypeCombo.setPreferredSize(new Dimension(220, 36));
 
         fromDateSpinner = createDateSpinner(LocalDate.now().withDayOfMonth(1));
@@ -99,10 +101,10 @@ public class ReportsPanel extends JPanel implements com.retailpos.ui.Refreshable
         JPanel templateBar = new JPanel(new FlowLayout(FlowLayout.LEFT, 6, 4));
         templateBar.setOpaque(false);
         JLabel tl = new JLabel("Template:");
-        tl.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        tl.setFont(C5Fonts.inter(11));
         tl.setForeground(RetailThemeManager.TEXT_MUTED);
         templateBadge = new JLabel(activeTemplate.getName());
-        templateBadge.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        templateBadge.setFont(C5Fonts.interSemiBold(11));
         templateBadge.setForeground(RetailThemeManager.PRIMARY);
         templateBadge.setOpaque(true);
         templateBadge.setBackground(new Color(219, 234, 254));
@@ -199,13 +201,52 @@ public class ReportsPanel extends JPanel implements com.retailpos.ui.Refreshable
 
     private void renderListReport(List<Map<String, Object>> data) {
         if (data.isEmpty()) { statusLabel.setText("No records found"); return; }
-        String[] cols = data.get(0).keySet().toArray(new String[0]);
+        // Build nice column headers from the keys
+        String[] rawCols = data.get(0).keySet().toArray(new String[0]);
+        String[] cols = new String[rawCols.length];
+        for (int i = 0; i < rawCols.length; i++) cols[i] = formatKey(rawCols[i]);
         DefaultTableModel m = new DefaultTableModel(cols, 0) {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
-        for (Map<String, Object> row : data)
-            m.addRow(row.values().stream().map(v -> v != null ? v.toString() : "").toArray());
+        for (Map<String, Object> row : data) {
+            Object[] vals = new Object[rawCols.length];
+            for (int i = 0; i < rawCols.length; i++) {
+                Object v = row.get(rawCols[i]);
+                if (v == null) vals[i] = "";
+                else if (v instanceof Number && rawCols[i].matches("(subtotal|discount|tax|total|cash_tendered|change_given|revenue|amount|profit|cost|price|balance)"))
+                    vals[i] = String.format("KES %,.2f", ((Number) v).doubleValue());
+                else
+                    vals[i] = v.toString();
+            }
+            m.addRow(vals);
+        }
+        // Add a totals row if the data has numeric columns we can sum
+        boolean hasTotal = false;
+        Object[] totals = new Object[rawCols.length];
+        for (int i = 0; i < rawCols.length; i++) {
+            if (rawCols[i].matches("(transactions|subtotal|discount|tax|total|cash_tendered|change_given)")) {
+                double sum = 0;
+                for (Map<String, Object> row : data) {
+                    Object v = row.get(rawCols[i]);
+                    if (v instanceof Number) sum += ((Number) v).doubleValue();
+                }
+                if (rawCols[i].equals("transactions"))
+                    totals[i] = String.valueOf((int) sum);
+                else
+                    totals[i] = String.format("KES %,.2f", sum);
+                hasTotal = true;
+            } else {
+                totals[i] = "";
+            }
+        }
+        totals[0] = "TOTAL";
+        if (hasTotal && data.size() > 1) m.addRow(totals);
+
         resultTable.setModel(m);
+        // Bold the totals row
+        if (hasTotal && data.size() > 1) {
+            resultTable.setSelectionBackground(RetailThemeManager.PRIMARY);
+        }
         statusLabel.setText("Showing " + data.size() + " rows");
     }
 

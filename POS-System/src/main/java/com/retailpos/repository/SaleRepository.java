@@ -25,6 +25,10 @@ public class SaleRepository {
         s.setPaymentReference(r.getString("payment_reference"));
         s.setStatus(r.getString("status"));
         s.setSyncStatus(r.getString("sync_status"));
+        // eTIMS columns — may be absent on older SQLite databases
+        try { s.setEtimsStatus(r.getString("etims_status")); } catch (SQLException ignored) {}
+        try { s.setEtimsRcptNo(r.getString("etims_rcpt_no")); } catch (SQLException ignored) {}
+        try { s.setEtimsSign(r.getString("etims_sign")); } catch (SQLException ignored) {}
         String ca = r.getString("created_at"); if (ca != null) s.setCreatedAt(DatabaseManager.parseDateTime(ca));
         String ua = r.getString("updated_at"); if (ua != null) s.setUpdatedAt(DatabaseManager.parseDateTime(ua));
         return s;

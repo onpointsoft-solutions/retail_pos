@@ -9,54 +9,59 @@ import java.awt.geom.Arc2D;
 import java.awt.event.ActionEvent;
 
 public class RetailThemeManager {
-    // Retail brand palette — light mode base
-    public static Color PRIMARY    = new Color(37, 99, 235);   // #2563eb blue
-    public static Color PRIMARY_DK = new Color(29, 78, 216);   // darker blue
-    public static Color ACCENT     = new Color(16, 185, 129);  // #10b981 emerald
-    public static Color DANGER     = new Color(239, 68,  68);  // #ef4444 red
-    public static Color WARNING    = new Color(217, 119,  6);  // #d97706 amber
-    public static Color NAVY       = new Color(15, 23, 42);    // header bg
-    public static Color SURFACE    = new Color(248, 250, 252); // light bg
-    public static Color CARD_BG    = Color.WHITE;
-    public static Color TEXT       = new Color(15,  23, 42);
-    public static Color TEXT_MUTED = new Color(100, 116, 139);
-    public static Color BORDER     = new Color(203, 213, 225);
+    // ══════════════════════════════════════════════════════════════════════════
+    // C5 PLACE HOME GROUND — Premium nightlife POS palette
+    // FEEL: dark, sleek, premium nightlife, fast and readable under low light
+    // High contrast, large touch targets, calm motion
+    // ══════════════════════════════════════════════════════════════════════════
+    
+    // Dark mode (default) — optimized for nightlife venue low-light conditions
+    public static Color PRIMARY    = new Color(74, 14, 30);    // #4A0E1E Deep Wine (primary brand)
+    public static Color PRIMARY_DK = new Color(58, 11, 24);    // darker wine
+    public static Color ACCENT     = new Color(217, 142, 4);   // #D98E04 Whiskey Amber (primary actions)
+    public static Color DANGER     = new Color(220, 38, 38);   // #DC2626 Danger
+    public static Color WARNING    = new Color(245, 158, 11);  // #F59E0B Warning
+    public static Color NAVY       = new Color(18, 18, 18);    // #121212 Charcoal Black (backgrounds)
+    public static Color SURFACE    = new Color(30, 27, 27);    // #1E1B1B Smoke (surfaces)
+    public static Color CARD_BG    = new Color(30, 27, 27);    // #1E1B1B Smoke (cards)
+    public static Color TEXT       = new Color(245, 235, 221); // #F5EBDD Cream (primary text)
+    public static Color TEXT_MUTED = new Color(168, 162, 158); // #A8A29E Muted (secondary text)
+    public static Color BORDER     = new Color(60, 54, 54);    // subtle border on dark
+    
+    // Dark mode full palette (C5 nightlife optimized)
+    private static final Color DARK_PRIMARY    = new Color(74, 14, 30);     // #4A0E1E Deep Wine
+    private static final Color DARK_PRIMARY_DK = new Color(58, 11, 24);     // darker wine
+    private static final Color DARK_ACCENT     = new Color(217, 142, 4);    // #D98E04 Whiskey Amber
+    private static final Color DARK_DANGER     = new Color(220, 38, 38);    // #DC2626
+    private static final Color DARK_WARNING    = new Color(245, 158, 11);   // #F59E0B
+    private static final Color DARK_SUCCESS    = new Color(22, 163, 74);    // #16A34A
+    private static final Color DARK_NAVY       = new Color(18, 18, 18);     // #121212 Charcoal Black
+    private static final Color DARK_SURFACE    = new Color(30, 27, 27);     // #1E1B1B Smoke
+    private static final Color DARK_CARD       = new Color(30, 27, 27);     // #1E1B1B Smoke
+    private static final Color DARK_FIELD_BG   = new Color(24, 22, 22);     // slightly darker input fields
+    private static final Color DARK_HEADER_BG  = new Color(18, 18, 18);     // #121212 Charcoal
+    private static final Color DARK_TEXT       = new Color(245, 235, 221);  // #F5EBDD Cream
+    private static final Color DARK_TEXT_MUTED = new Color(168, 162, 158);  // #A8A29E Muted
+    private static final Color DARK_BORDER     = new Color(60, 54, 54);     // subtle border
+    private static final Color DARK_SELECTION_BG = new Color(74, 14, 30, 100); // Wine with alpha
+    private static final Color DARK_SELECTION_FG = new Color(245, 235, 221);   // Cream
 
-    // Dark mode palette — tuned for contrast/eye comfort on dark backgrounds
-    // (softer, slightly desaturated accents; true near-black surfaces; layered card elevation)
-    private static final Color DARK_PRIMARY   = new Color(96, 165, 250);  // #60a5fa lighter blue
-    private static final Color DARK_PRIMARY_DK= new Color(59, 130, 246);
-    private static final Color DARK_ACCENT    = new Color(52, 211, 153);  // #34d399 emerald
-    private static final Color DARK_DANGER    = new Color(248, 113, 113); // #f87171 lighter red
-    private static final Color DARK_WARNING   = new Color(250, 204, 21);  // #facc15 lighter amber
-    private static final Color DARK_NAVY      = new Color(2,   6,  23);   // #020617
-    private static final Color DARK_SURFACE   = new Color(15,  23,  42);  // #0f172a
-    private static final Color DARK_CARD      = new Color(30,  41,  59);  // #1e293b
-    private static final Color DARK_FIELD_BG  = new Color(17,  24,  39);  // #111827
-    private static final Color DARK_HEADER_BG = new Color(2,   6,  23);
-    private static final Color DARK_TEXT      = new Color(241, 245, 249); // #f1f5f9
-    private static final Color DARK_TEXT_MUTED= new Color(148, 163, 184); // #94a3b8
-    private static final Color DARK_BORDER    = new Color(51,  65,  85);  // #334155
-    private static final Color DARK_SELECTION_BG = new Color(30, 58, 95);
-    private static final Color DARK_SELECTION_FG = Color.WHITE;
-
-    // Light mode selection
-    private static final Color LIGHT_SELECTION_BG = new Color(219, 234, 254);
-    private static final Color LIGHT_SELECTION_FG  = new Color(15, 23, 42);
-
-    // Light mode originals, kept so toggling back to light restores exact values
-    private static final Color LIGHT_PRIMARY   = new Color(37, 99, 235);
-    private static final Color LIGHT_HEADER_BG = new Color(2,   6,  23);
-    private static final Color LIGHT_PRIMARY_DK= new Color(29, 78, 216);
-    private static final Color LIGHT_ACCENT    = new Color(16, 185, 129);
-    private static final Color LIGHT_DANGER    = new Color(239, 68, 68);
-    private static final Color LIGHT_WARNING   = new Color(217, 119, 6);
-    private static final Color LIGHT_NAVY      = new Color(15, 23, 42);
-    private static final Color LIGHT_SURFACE   = new Color(248, 250, 252);
-    private static final Color LIGHT_CARD      = Color.WHITE;
-    private static final Color LIGHT_TEXT      = new Color(15, 23, 42);
-    private static final Color LIGHT_TEXT_MUTED= new Color(100, 116, 139);
-    private static final Color LIGHT_BORDER    = new Color(203, 213, 225);
+    // Light mode (optional fallback — C5 is primarily a dark venue experience)
+    private static final Color LIGHT_PRIMARY    = new Color(74, 14, 30);     // #4A0E1E Deep Wine
+    private static final Color LIGHT_PRIMARY_DK = new Color(58, 11, 24);
+    private static final Color LIGHT_ACCENT     = new Color(217, 142, 4);    // #D98E04 Whiskey Amber
+    private static final Color LIGHT_DANGER     = new Color(220, 38, 38);
+    private static final Color LIGHT_WARNING    = new Color(245, 158, 11);
+    private static final Color LIGHT_SUCCESS    = new Color(22, 163, 74);
+    private static final Color LIGHT_NAVY       = new Color(18, 18, 18);
+    private static final Color LIGHT_SURFACE    = new Color(250, 248, 246);  // light warm surface
+    private static final Color LIGHT_CARD       = Color.WHITE;
+    private static final Color LIGHT_HEADER_BG  = new Color(18, 18, 18);
+    private static final Color LIGHT_TEXT       = new Color(30, 27, 27);     // dark text on light
+    private static final Color LIGHT_TEXT_MUTED = new Color(100, 95, 92);
+    private static final Color LIGHT_BORDER     = new Color(203, 198, 195);
+    private static final Color LIGHT_SELECTION_BG = new Color(217, 142, 4, 50); // Amber tint
+    private static final Color LIGHT_SELECTION_FG = new Color(18, 18, 18);
 
     private static RetailThemeManager instance;
     private boolean dark = false;
@@ -68,6 +73,9 @@ public class RetailThemeManager {
         if (instance == null) instance = new RetailThemeManager();
         return instance;
     }
+    
+    // C5 starts in dark mode by default (nightlife optimized)
+    public static final boolean DEFAULT_DARK_MODE = true;
 
     // ── Theme-change notification ─────────────────────────────────────────────
     // Panels that use hardcoded colour constants can register here to get
@@ -188,7 +196,7 @@ public class RetailThemeManager {
 
         ThemeSpinner spinner = new ThemeSpinner(spinColor);
         JLabel lbl = new JLabel(dark ? "Switching to Dark Mode…" : "Switching to Light Mode…");
-        lbl.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lbl.setFont(C5Fonts.inter(12));
         lbl.setForeground(mutedFg);
         lbl.setHorizontalAlignment(SwingConstants.CENTER);
         spinnerBox.add(spinner, BorderLayout.CENTER);
@@ -487,7 +495,7 @@ public class RetailThemeManager {
         if (iconName != null) b.setIcon(Icons.get(iconName, 18));
         b.setBackground(PRIMARY);
         b.setForeground(getInstance().isDark() ? DARK_NAVY : Color.WHITE);
-        b.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        b.setFont(C5Fonts.interSemiBold(14));
         b.setFocusPainted(false); b.setBorderPainted(false);
         b.setIconTextGap(8);
         b.setBorder(new EmptyBorder(11, 20, 11, 20));
@@ -503,7 +511,7 @@ public class RetailThemeManager {
         if (iconName != null) b.setIcon(Icons.get(iconName, 18));
         b.setBackground(ACCENT);
         b.setForeground(getInstance().isDark() ? DARK_NAVY : Color.WHITE);
-        b.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        b.setFont(C5Fonts.interSemiBold(14));
         b.setFocusPainted(false); b.setBorderPainted(false);
         b.setIconTextGap(8);
         b.setBorder(new EmptyBorder(11, 20, 11, 20));
@@ -519,7 +527,7 @@ public class RetailThemeManager {
         if (iconName != null) b.setIcon(Icons.get(iconName, 18));
         b.setBackground(DANGER);
         b.setForeground(getInstance().isDark() ? DARK_NAVY : Color.WHITE);
-        b.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        b.setFont(C5Fonts.interSemiBold(14));
         b.setFocusPainted(false); b.setBorderPainted(false);
         b.setIconTextGap(8);
         b.setBorder(new EmptyBorder(11, 20, 11, 20));
@@ -534,7 +542,7 @@ public class RetailThemeManager {
         JButton b = new JButton(text);
         if (iconName != null) b.setIcon(Icons.get(iconName, 16));
         b.setBackground(CARD_BG); b.setForeground(TEXT);
-        b.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        b.setFont(C5Fonts.inter(13));
         b.setFocusPainted(false);
         b.setIconTextGap(7);
         b.setBorder(BorderFactory.createCompoundBorder(
@@ -548,7 +556,7 @@ public class RetailThemeManager {
 
     public static JTextField styledField() {
         JTextField f = new JTextField();
-        f.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        f.setFont(C5Fonts.inter(14));
         f.setBackground(getInstance().fieldBg());
         f.setForeground(TEXT);
         f.setCaretColor(TEXT);
@@ -560,7 +568,7 @@ public class RetailThemeManager {
 
     public static JPasswordField styledPasswordField() {
         JPasswordField f = new JPasswordField();
-        f.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        f.setFont(C5Fonts.inter(14));
         f.setBackground(getInstance().fieldBg());
         f.setForeground(TEXT);
         f.setCaretColor(TEXT);
@@ -574,14 +582,14 @@ public class RetailThemeManager {
 
     public static JLabel headerLabel(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        l.setFont(C5Fonts.outfitSemiBold(24));
         l.setForeground(TEXT);
         return l;
     }
 
     public static JLabel subLabel(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        l.setFont(C5Fonts.inter(14));
         l.setForeground(TEXT_MUTED);
         return l;
     }
@@ -601,8 +609,8 @@ public class RetailThemeManager {
             @Override public boolean isCellEditable(int r, int c) { return false; }
         };
         t.setRowHeight(42);
-        t.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        t.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        t.setFont(C5Fonts.interTabular(14));  // Tabular digits for money columns
+        t.getTableHeader().setFont(C5Fonts.interSemiBold(13));
         t.getTableHeader().setPreferredSize(new Dimension(0, 40));
         t.getTableHeader().setBackground(getInstance().isDark() ? DARK_HEADER_BG : SURFACE);
         t.getTableHeader().setForeground(TEXT);
@@ -630,10 +638,10 @@ public class RetailThemeManager {
         p.setBorder(BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(BORDER, 1, true), new EmptyBorder(18, 20, 18, 20)));
         JLabel t = new JLabel(title);
-        t.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        t.setFont(C5Fonts.inter(13));
         t.setForeground(TEXT_MUTED);
         JLabel v = new JLabel(value);
-        v.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        v.setFont(C5Fonts.outfitSemiBold(26));  // Outfit for large numbers
         v.setForeground(valueColor != null ? valueColor : TEXT);
         p.add(t, BorderLayout.NORTH);
         p.add(v, BorderLayout.CENTER);

@@ -131,6 +131,16 @@ $routes = [
     ['GET',    '#^/sync/download/(?P<entity>[^/]+)$#', 'SyncController',          'download',            false],
     ['GET',    '#^/sync/status$#',                     'SyncController',          'status',              false],
 
+    // ── eTIMS ─────────────────────────────────────────────────────────────────
+    ['GET',    '#^/etims/businesses$#',                                          'EtimsController', 'listBusinesses', false],
+    ['GET',    '#^/etims/credentials/(?P<business_id>[^/]+)$#',                  'EtimsController', 'getCredentials', false],
+    ['POST',   '#^/etims/credentials$#',                                         'EtimsController', 'saveCredentials',false],
+    ['POST',   '#^/etims/init/(?P<business_id>[^/]+)$#',                         'EtimsController', 'initDevice',    false],
+    ['POST',   '#^/etims/sync-codes/(?P<business_id>[^/]+)$#',                   'EtimsController', 'syncCodes',     false],
+    ['POST',   '#^/etims/retry/(?P<business_id>[^/]+)$#',                        'EtimsController', 'retryPending',  false],
+    ['GET',    '#^/etims/invoices$#',                                            'EtimsController', 'listInvoices',  false],
+    ['GET',    '#^/etims/stats$#',                                               'EtimsController', 'stats',         false],
+
     // ── Settings ─────────────────────────────────────────────────────────────
     ['GET',    '#^/settings$#',                        'SettingsController',      'show',                false],
     ['PUT',    '#^/settings$#',                        'SettingsController',      'update',              false],

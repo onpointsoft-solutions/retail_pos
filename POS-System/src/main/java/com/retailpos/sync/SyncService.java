@@ -60,7 +60,7 @@ public class SyncService {
     private static final String[] SYNC_ORDER = {
         "categories", "suppliers", "customers", "users", "products",
         "product_images", "purchase_orders", "sales", "inventory_movements",
-        "mpesa_transactions", "job_cards", "quotations"
+        "mpesa_transactions", "job_cards", "quotations", "settings"
     };
 
     private SyncService() {}

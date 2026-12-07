@@ -1,9 +1,11 @@
 package com.retailpos;
 
 import com.formdev.flatlaf.FlatLightLaf;
+import com.formdev.flatlaf.FlatDarkLaf;
 import com.retailpos.service.AuthService;
 import com.retailpos.service.LicenseService;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.util.DatabaseManager;
 import com.retailpos.util.AppPaths;
 import com.retailpos.util.AppIcon;
@@ -21,15 +23,16 @@ import java.util.Enumeration;
 public class RetailPOS {
 
     public static void main(String[] args) {
-        // Install FlatLaf first so UIManager has LAF defaults to override
-        FlatLightLaf.setup();
-        // NOTE: applyGlobalFont() is called AFTER the full theme is applied
-        // inside invokeLater, so the correct palette is in place before any
-        // component is painted. See the invokeLater block below.
-
+        // C5 Place Home Ground starts dark by default (nightlife optimized)
+        FlatDarkLaf.setup();
+        
         SwingUtilities.invokeLater(() -> {
             try {
                 AppIcon.applyToTaskbar();
+                
+                // Load C5 custom fonts (Outfit + Inter) BEFORE any UI
+                C5Fonts.load();
+                
                 // Initialize database
                 Path databaseFile = AppPaths.databaseFile();
                 DatabaseManager.initialize(databaseFile.toString());
@@ -41,20 +44,20 @@ public class RetailPOS {
                 com.retailpos.model.AppSettings settings = settingsRepo.load();
 
                 // ── Apply theme immediately so every subsequent dialog is themed ──
-                // Order matters: apply dark/light base FIRST, then override primary colour.
                 RetailThemeManager tm = RetailThemeManager.getInstance();
 
-                // At startup, no windows are visible yet — so we use applyStartup()
-                // which sets palette + UIDefaults WITHOUT calling updateComponentTreeUI
-                // (that would NPE on uninitialized UI delegates).
-                tm.applyStartup(settings.isDarkMode());
+                // Default to dark mode if not set (C5 nightlife venue)
+                boolean darkMode = true;
+
+                tm.applyStartup(darkMode);
 
                 // Apply brand colour on top of the chosen base palette
                 if (settings.getPrimaryColor() != null && !settings.getPrimaryColor().isBlank()) {
                     tm.applyPrimaryColor(settings.getPrimaryColor());
                 }
-                // Apply global font AFTER theme so FlatLaf UIDefaults are stable
-                applyGlobalFont();
+                
+                // Apply C5 fonts globally
+                applyC5Fonts();
                 
                 if (!settings.isSetupComplete()) {
                     // Show setup wizard
@@ -70,19 +73,8 @@ public class RetailPOS {
                     settings = settingsRepo.load();
                 }
 
-                LicenseService.LicenseSnapshot license =
-                    LicenseService.getInstance().checkAccess();
-                if (!license.isAllowed()) {
-                    LicenseActivationDialog activation =
-                        new LicenseActivationDialog(null, license, false);
-                    AppIcon.apply(activation);
-                    activation.setVisible(true);
-                    if (!activation.isActivated()) {
-                        DatabaseManager.close();
-                        System.exit(0);
-                        return;
-                    }
-                }
+                // C5 Place Home Ground: No license restrictions - full feature access
+                // Skip license check to allow unrestricted use
 
                 // Show login
                 LoginDialog login = new LoginDialog(null);
@@ -102,7 +94,7 @@ public class RetailPOS {
 
             } catch (Exception e) {
                 JOptionPane.showMessageDialog(null,
-                    "Failed to start BizFlow POS:\n" + e.getMessage(),
+                    "Failed to start C5 Place Home Ground:\n" + e.getMessage(),
                     "Startup Error", JOptionPane.ERROR_MESSAGE);
                 e.printStackTrace();
                 System.exit(1);
@@ -110,42 +102,45 @@ public class RetailPOS {
         });
     }
 
-    private static void applyGlobalFont() {
-        // Use the theme-aware TEXT colour already set by RetailThemeManager
+    private static void applyC5Fonts() {
+        // C5 Place Home Ground: Outfit for headings/numbers, Inter for UI/tables
         Color fg = RetailThemeManager.TEXT;
 
-        FontUIResource font     = new FontUIResource("Segoe UI", Font.PLAIN, 14);
-        FontUIResource boldFont = new FontUIResource("Segoe UI", Font.BOLD,  14);
+        FontUIResource interUI     = new FontUIResource(C5Fonts.inter(14));
+        FontUIResource interBold   = new FontUIResource(C5Fonts.interSemiBold(14));
+        FontUIResource outfitHeader= new FontUIResource(C5Fonts.outfitSemiBold(14));
+        
         Enumeration<Object> keys = UIManager.getDefaults().keys();
         while (keys.hasMoreElements()) {
             Object key   = keys.nextElement();
             Object value = UIManager.get(key);
             if (value instanceof FontUIResource existing) {
-                UIManager.put(key, existing.isBold() ? boldFont : font);
+                // Use Inter for most UI elements
+                UIManager.put(key, existing.isBold() ? interBold : interUI);
             }
         }
 
-        // Foreground — applied after font loop so they aren't reset
+        // Specific font assignments
         UIManager.put("Label.foreground",            fg);
         UIManager.put("CheckBox.foreground",         fg);
         UIManager.put("RadioButton.foreground",      fg);
-        UIManager.put("TableHeader.font",            boldFont);
-        UIManager.put("Table.font",                  font);
-        UIManager.put("TabbedPane.font",             boldFont);
-        UIManager.put("Button.font",                 boldFont);
-        UIManager.put("Label.font",                  font);
-        UIManager.put("TextField.font",              font);
-        UIManager.put("ComboBox.font",               font);
-        UIManager.put("List.font",                   font);
+        UIManager.put("TableHeader.font",            interBold);
+        UIManager.put("Table.font",                  interUI);
+        UIManager.put("TabbedPane.font",             outfitHeader);
+        UIManager.put("Button.font",                 interBold);
+        UIManager.put("Label.font",                  interUI);
+        UIManager.put("TextField.font",              interUI);
+        UIManager.put("ComboBox.font",               interUI);
+        UIManager.put("List.font",                   interUI);
 
-        // Shape & spacing
+        // Shape & spacing (C5 nightclub feel: smooth rounded corners, generous touch targets)
         UIManager.put("Component.arc",               12);
         UIManager.put("Button.arc",                  10);
         UIManager.put("TextComponent.arc",           10);
         UIManager.put("TabbedPane.tabArc",           10);
         UIManager.put("TabbedPane.tabInsets",        new Insets(12, 18, 12, 18));
-        UIManager.put("TabbedPane.selectedBackground", new Color(219, 234, 254));
-        UIManager.put("TabbedPane.underlineColor",   RetailThemeManager.PRIMARY);
+        UIManager.put("TabbedPane.selectedBackground", RetailThemeManager.CARD_BG);
+        UIManager.put("TabbedPane.underlineColor",   RetailThemeManager.ACCENT);  // Whiskey Amber
         UIManager.put("ScrollBar.width",             12);
     }
 }

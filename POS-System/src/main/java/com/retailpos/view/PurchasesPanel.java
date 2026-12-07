@@ -6,7 +6,9 @@ import com.retailpos.service.AuthService;
 import com.retailpos.service.InventoryService;
 import com.retailpos.service.ProductService;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
@@ -97,8 +99,8 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
             }
         };
         table.setRowHeight(42);
-        table.setFont(new Font("Segoe UI", Font.PLAIN, 14));
-        table.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 13));
+        table.setFont(C5Fonts.inter(14));
+        table.getTableHeader().setFont(C5Fonts.interSemiBold(13));
         table.getTableHeader().setPreferredSize(new Dimension(0, 40));
         table.getTableHeader().setBackground(RetailThemeManager.SURFACE);
         table.setShowVerticalLines(false);
@@ -123,7 +125,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
 
         // Summary bar
         JLabel hint = new JLabel("Double-click a row to view details. Select a row then click Receive Stock to update inventory.");
-        hint.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        hint.setFont(C5Fonts.inter(Font.ITALIC, 12));
         hint.setForeground(RetailThemeManager.TEXT_MUTED);
         add(hint, BorderLayout.SOUTH);
     }
@@ -239,7 +241,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
                     g.gridx = 1; g.weightx = 1;
                     JComboBox<String> supCombo = new JComboBox<>(
                         suppliers.stream().map(Supplier::getName).toArray(String[]::new));
-                    supCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+                    supCombo.setFont(C5Fonts.inter(13));
                     supCombo.setPreferredSize(new Dimension(200, 40));
                     header.add(supCombo, g);
 
@@ -269,8 +271,8 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
                     };
                     JTable itemTable = new JTable(itemModel);
                     itemTable.setRowHeight(36);
-                    itemTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-                    itemTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+                    itemTable.setFont(C5Fonts.inter(13));
+                    itemTable.getTableHeader().setFont(C5Fonts.interSemiBold(12));
                     itemTable.getColumnModel().getColumn(0).setPreferredWidth(220);
                     itemTable.getColumnModel().getColumn(1).setPreferredWidth(70);
                     itemTable.getColumnModel().getColumn(2).setPreferredWidth(60);
@@ -282,7 +284,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
                     // Product autocomplete via combobox editor on col 0
                     JComboBox<String> prodCombo = new JComboBox<>();
                     prodCombo.setEditable(true);
-                    prodCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+                    prodCombo.setFont(C5Fonts.inter(13));
                     for (Product p : products) prodCombo.addItem(p.getName() + "  [" + p.getSku() + "]");
                     itemTable.getColumnModel().getColumn(0)
                         .setCellEditor(new DefaultCellEditor(prodCombo));
@@ -309,7 +311,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
                     JButton addLine = RetailThemeManager.secondaryButton("+ Add Line");
                     JButton delLine = RetailThemeManager.dangerButton("Remove Line", "delete");
                     JLabel totalLbl = new JLabel("  Order Total: KES 0.00");
-                    totalLbl.setFont(new Font("Segoe UI", Font.BOLD, 14));
+                    totalLbl.setFont(C5Fonts.interSemiBold(14));
                     totalLbl.setForeground(RetailThemeManager.PRIMARY);
 
                     addLine.addActionListener(ev -> itemModel.addRow(new Object[]{"", "pcs", "1", "0.00", "0.00"}));
@@ -325,7 +327,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
                     itemPanel.setBorder(new EmptyBorder(8, 0, 0, 0));
                     itemPanel.setOpaque(false);
                     JLabel itemHeader = new JLabel("Line Items");
-                    itemHeader.setFont(new Font("Segoe UI", Font.BOLD, 14));
+                    itemHeader.setFont(C5Fonts.interSemiBold(14));
                     itemPanel.add(itemHeader, BorderLayout.NORTH);
                     itemPanel.add(RetailThemeManager.scroll(itemTable), BorderLayout.CENTER);
                     itemPanel.add(itemToolbar, BorderLayout.SOUTH);
@@ -340,7 +342,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
                     // ── Error label ───────────────────────────────────────────
                     JLabel errLbl = new JLabel(" ");
                     errLbl.setForeground(RetailThemeManager.DANGER);
-                    errLbl.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+                    errLbl.setFont(C5Fonts.inter(Font.ITALIC, 12));
                     errLbl.setBorder(new EmptyBorder(0, 14, 0, 14));
                     d.add(errLbl, BorderLayout.NORTH);
                     d.add(content, BorderLayout.CENTER);
@@ -494,7 +496,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
         // Total
         JLabel total = new JLabel("Order Total: KES " + String.format("%.2f", po.getTotal()),
             SwingConstants.RIGHT);
-        total.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        total.setFont(C5Fonts.interSemiBold(15));
         total.setForeground(RetailThemeManager.PRIMARY);
         panel.add(total, BorderLayout.SOUTH);
 
@@ -509,10 +511,10 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
 
     private void addInfoRow(JPanel p, String label, String value) {
         JLabel l = new JLabel(label);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        l.setFont(C5Fonts.interSemiBold(13));
         l.setForeground(RetailThemeManager.TEXT_MUTED);
         JLabel v = new JLabel(value);
-        v.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        v.setFont(C5Fonts.inter(13));
         p.add(l); p.add(v);
     }
 
@@ -543,7 +545,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
         // Info header
         JLabel hdr = new JLabel("Supplier: " + po.getSupplierName()
             + "   |   PO Status: " + po.getStatus());
-        hdr.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        hdr.setFont(C5Fonts.interSemiBold(14));
         hdr.setForeground(RetailThemeManager.TEXT);
         panel.add(hdr, BorderLayout.NORTH);
 
@@ -596,8 +598,8 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
 
         JTable receiveTable = new JTable(receiveModel);
         receiveTable.setRowHeight(38);
-        receiveTable.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        receiveTable.getTableHeader().setFont(new Font("Segoe UI", Font.BOLD, 12));
+        receiveTable.setFont(C5Fonts.inter(13));
+        receiveTable.getTableHeader().setFont(C5Fonts.interSemiBold(12));
         receiveTable.getTableHeader().setBackground(RetailThemeManager.getInstance().isDark()
             ? RetailThemeManager.NAVY : RetailThemeManager.SURFACE);
         receiveTable.setBackground(RetailThemeManager.CARD_BG);
@@ -688,7 +690,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
         JLabel infoLbl = new JLabel(
             "<html><i style='color:gray'>Tip: Edit <b>Markup %</b> or <b>Selling Price</b> — "
             + "they auto-calculate each other. New prices are saved when you confirm.</i></html>");
-        infoLbl.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        infoLbl.setFont(C5Fonts.inter(11));
         infoLbl.setForeground(RetailThemeManager.TEXT_MUTED);
 
         JPanel southPanel = new JPanel(new BorderLayout(0, 4));
@@ -705,7 +707,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
         footer.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, RetailThemeManager.BORDER));
         JLabel errLbl = new JLabel(" ");
         errLbl.setForeground(RetailThemeManager.DANGER);
-        errLbl.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        errLbl.setFont(C5Fonts.inter(Font.ITALIC, 12));
         JButton cancelBtn = RetailThemeManager.secondaryButton("Cancel");
         JButton confirmBtn = RetailThemeManager.successButton("Confirm Receipt");
         confirmBtn.setPreferredSize(new Dimension(180, 44));
@@ -823,7 +825,7 @@ public class PurchasesPanel extends JPanel implements com.retailpos.ui.Refreshab
 
     private static JLabel bold(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        l.setFont(C5Fonts.interSemiBold(13));
         return l;
     }
 

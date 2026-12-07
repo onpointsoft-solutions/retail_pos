@@ -12,7 +12,7 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
-/** LAN-only receiver for transaction notices sent by the paired BizFlow Bridge phone. */
+/** LAN-only receiver for transaction notices sent by the paired C5 Bridge phone. */
 public final class MpesaUdpBridge {
     public static final int PORT = 45876;
     private static final MpesaUdpBridge INSTANCE = new MpesaUdpBridge();

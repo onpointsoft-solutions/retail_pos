@@ -4,6 +4,7 @@ import com.retailpos.model.Sale;
 import com.retailpos.service.AuthService;
 import com.retailpos.service.SaleService;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
@@ -126,10 +127,10 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
             BorderFactory.createLineBorder(RetailThemeManager.BORDER, 1, true),
             new EmptyBorder(14, 14, 14, 14)));
         JLabel tl = new JLabel(title);
-        tl.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        tl.setFont(C5Fonts.inter(11));
         tl.setForeground(RetailThemeManager.TEXT_MUTED);
         JLabel vl = new JLabel(defaultVal);
-        vl.setFont(new Font("Segoe UI", Font.BOLD, 20));
+        vl.setFont(C5Fonts.outfitSemiBold(20));
         vl.setForeground(color);
         card.add(tl, BorderLayout.NORTH);
         card.add(vl, BorderLayout.CENTER);
@@ -144,7 +145,7 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
             BorderFactory.createLineBorder(RetailThemeManager.BORDER, 1, true),
             new EmptyBorder(12, 12, 12, 12)));
         JLabel t = new JLabel(title);
-        t.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        t.setFont(C5Fonts.interSemiBold(13));
         t.setForeground(RetailThemeManager.TEXT);
         p.add(t, BorderLayout.NORTH);
         p.add(content, BorderLayout.CENTER);
@@ -299,7 +300,7 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
                 // Date label
                 String date = (String) d.getOrDefault("date", "");
                 g.setColor(RetailThemeManager.TEXT_MUTED);
-                g.setFont(new Font("Segoe UI", Font.PLAIN, 9));
+                g.setFont(C5Fonts.inter(9));
                 g.drawString(date.length() >= 10 ? date.substring(5) : date, x - 12, h - 8);
             }
             g.dispose();
@@ -317,7 +318,7 @@ public class DashboardPanel extends JPanel implements SaleService.SaleListener, 
             Color[] colors = {RetailThemeManager.PRIMARY, RetailThemeManager.ACCENT, RetailThemeManager.WARNING, new Color(124,58,237), RetailThemeManager.DANGER};
             int size = Math.min(getHeight() - 20, 150), x = 12, y = (getHeight() - size) / 2, start = 0;
             for (int i = 0; i < Math.min(data.size(), 5); i++) { int arc = (int)Math.round(((Number)data.get(i).getOrDefault("total_rev", 0)).doubleValue() * 360 / total); g.setColor(colors[i]); g.fillArc(x, y, size, size, start, arc); start += arc; }
-            g.setFont(new Font("Segoe UI", Font.PLAIN, 10)); int ly = 25;
+            g.setFont(C5Fonts.inter(10)); int ly = 25;
             for (int i = 0; i < Math.min(data.size(), 5); i++) { g.setColor(colors[i]); g.fillRect(size + 30, ly - 8, 9, 9); g.setColor(RetailThemeManager.TEXT_MUTED); String name = String.valueOf(data.get(i).get("product_name")); g.drawString(name.length() > 18 ? name.substring(0, 18) + "…" : name, size + 45, ly); ly += 22; }
             g.dispose();
         }

@@ -4,6 +4,7 @@ import com.retailpos.model.AppSettings;
 import com.retailpos.repository.SettingsRepository;
 import com.retailpos.repository.UserRepository;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.util.AppPaths;
 import com.retailpos.util.PasswordUtil;
 
@@ -35,7 +36,7 @@ public class SetupWizard extends JDialog {
     private final Border defaultFieldBorder;
 
     public SetupWizard(Frame parent) {
-        super(parent, "Welcome to BizFlow POS", true);
+        super(parent, "Welcome to C5 Place Home Ground", true);
         setDefaultCloseOperation(DO_NOTHING_ON_CLOSE);
         setMinimumSize(new Dimension(760, 560));
         setSize(840, 620);
@@ -44,7 +45,7 @@ public class SetupWizard extends JDialog {
         addWindowListener(new WindowAdapter() {
             @Override public void windowClosing(WindowEvent e) {
                 JOptionPane.showMessageDialog(SetupWizard.this,
-                    "Setup must be completed before you can use BizFlow POS.",
+                    "Setup must be completed before you can use C5 Place Home Ground.",
                     "Setup required", JOptionPane.INFORMATION_MESSAGE);
             }
         });
@@ -61,16 +62,16 @@ public class SetupWizard extends JDialog {
         header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
         header.setBackground(RetailThemeManager.NAVY);
         header.setBorder(new EmptyBorder(20, 28, 18, 28));
-        JLabel title = new JLabel("Welcome to BizFlow POS");
-        title.setForeground(Color.WHITE); title.setFont(new Font("Segoe UI", Font.BOLD, 24));
+        JLabel title = new JLabel("Welcome to C5 Place Home Ground");
+        title.setForeground(Color.WHITE); title.setFont(C5Fonts.outfitSemiBold(24));
         JLabel subtitle = new JLabel("A quick three-step setup for your business workspace.");
-        subtitle.setForeground(new Color(191, 219, 254)); subtitle.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        subtitle.setForeground(new Color(191, 219, 254)); subtitle.setFont(C5Fonts.inter(13));
         header.add(title); header.add(Box.createVerticalStrut(4)); header.add(subtitle);
         root.add(header, BorderLayout.NORTH);
 
         JTabbedPane steps = new JTabbedPane();
         steps.setBorder(new EmptyBorder(12, 22, 0, 22));
-        steps.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        steps.setFont(C5Fonts.interSemiBold(13));
 
         JPanel storeCard = section("1. Your store", "The details printed on receipts and used across the system.");
         JTextField shopName = (JTextField) addField(storeCard, "Shop name *", false);
@@ -91,7 +92,7 @@ public class SetupWizard extends JDialog {
         JPanel brandCard = section("2. Make it yours", "Choose an appearance that works best for your team.");
         JComboBox<String> primaryColor = new JComboBox<>(COLOR_OPTIONS);
         primaryColor.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42)); primaryColor.setRenderer(new ColorSwatchRenderer());
-        JLabel colorLabel = new JLabel("Primary colour"); colorLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        JLabel colorLabel = new JLabel("Primary colour"); colorLabel.setFont(C5Fonts.interSemiBold(12));
         colorLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         brandCard.add(colorLabel); brandCard.add(Box.createVerticalStrut(5)); brandCard.add(primaryColor);
         JCheckBox darkMode = new JCheckBox("Use dark mode"); darkMode.setOpaque(false); darkMode.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -161,7 +162,7 @@ public class SetupWizard extends JDialog {
     private JPanel section(String heading, String description) {
         JPanel panel = RetailThemeManager.card();
         panel.setLayout(new BoxLayout(panel, BoxLayout.Y_AXIS)); panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-        JLabel title = new JLabel(heading); title.setFont(new Font("Segoe UI", Font.BOLD, 16)); title.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel title = new JLabel(heading); title.setFont(C5Fonts.interSemiBold(16)); title.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel detail = RetailThemeManager.subLabel(description); detail.setAlignmentX(Component.LEFT_ALIGNMENT);
         panel.add(title); panel.add(Box.createVerticalStrut(3)); panel.add(detail); panel.add(Box.createVerticalStrut(12));
         return panel;
@@ -169,13 +170,13 @@ public class SetupWizard extends JDialog {
 
     private JLabel smallHint(String text) {
         JLabel hint = new JLabel(text);
-        hint.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        hint.setFont(C5Fonts.inter(11));
         hint.setAlignmentX(Component.LEFT_ALIGNMENT);
         return hint;
     }
 
     private JComponent addField(JPanel parent, String label, boolean readOnly) {
-        JLabel fieldLabel = new JLabel(label); fieldLabel.setFont(new Font("Segoe UI", Font.BOLD, 12)); fieldLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel fieldLabel = new JLabel(label); fieldLabel.setFont(C5Fonts.interSemiBold(12)); fieldLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         JTextField field = RetailThemeManager.styledField();
         field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 44)); field.setAlignmentX(Component.LEFT_ALIGNMENT);
         field.setEditable(!readOnly);
@@ -184,7 +185,7 @@ public class SetupWizard extends JDialog {
     }
 
     private JPasswordField addPasswordField(JPanel parent, String label) {
-        JLabel fieldLabel = new JLabel(label); fieldLabel.setFont(new Font("Segoe UI", Font.BOLD, 12)); fieldLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel fieldLabel = new JLabel(label); fieldLabel.setFont(C5Fonts.interSemiBold(12)); fieldLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
         JPasswordField field = RetailThemeManager.styledPasswordField();
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
 

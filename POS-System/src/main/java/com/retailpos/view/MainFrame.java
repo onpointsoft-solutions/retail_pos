@@ -7,10 +7,15 @@ import com.retailpos.service.AuthService;
 import com.retailpos.service.LicenseService;
 import com.retailpos.sync.SyncService;
 import com.retailpos.ui.AnimatedTabHost;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.CollapsibleNavPanel;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.Refreshable;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -30,8 +35,7 @@ public class MainFrame extends JFrame {
     // ── status-bar labels ─────────────────────────────────────────────────────
     private JLabel statusUserLabel;
     private JLabel statusTimeLabel;
-    private JLabel statusSyncLabel;
-    private JLabel statusOnlineLabel;
+    // Sync labels removed - standalone operation
     private JLabel statusLicenseLabel;
     private JLabel statusRefreshLabel;   // shows "Refreshed HH:mm:ss" or "● live"
     private JLabel statusPanelLabel;     // current panel description
@@ -51,7 +55,7 @@ public class MainFrame extends JFrame {
     // ─────────────────────────────────────────────────────────────────────────
 
     public MainFrame() {
-        super("BizFlow POS");
+        super("C5 Place Home Ground");
         loadSettings();
         buildUI();
         com.retailpos.service.MpesaUdpBridge.getInstance().start();
@@ -82,7 +86,7 @@ public class MainFrame extends JFrame {
                 int r = JOptionPane.showConfirmDialog(MainFrame.this,
                     "Are you sure you want to exit?", "Exit", JOptionPane.YES_NO_OPTION);
                 if (r == JOptionPane.YES_OPTION) {
-                    SyncService.getInstance().stop();
+                    // Sync removed - standalone operation
                     com.retailpos.util.DatabaseManager.close();
                     System.exit(0);
                 }
@@ -308,10 +312,10 @@ public class MainFrame extends JFrame {
         titleBlock.setLayout(new BoxLayout(titleBlock, BoxLayout.Y_AXIS));
         titleBlock.setOpaque(false);
         JLabel titleLbl = new JLabel(settings.getStoreName());
-        titleLbl.setFont(new Font("Segoe UI", Font.BOLD, 21));
+        titleLbl.setFont(C5Fonts.outfitSemiBold(21));
         titleLbl.setForeground(Color.WHITE);
         JLabel subtitle = new JLabel("POINT OF SALE  •  BUSINESS CONTROL CENTRE");
-        subtitle.setFont(new Font("Segoe UI", Font.BOLD, 10));
+        subtitle.setFont(C5Fonts.interSemiBold(10));
         subtitle.setForeground(new Color(148, 163, 184));
         titleBlock.add(titleLbl);
         titleBlock.add(Box.createVerticalStrut(3));
@@ -322,16 +326,8 @@ public class MainFrame extends JFrame {
         JPanel right = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 6));
         right.setOpaque(false);
 
-        statusSyncLabel   = headerBadge("Sync ready", Icons.get("sync", 14));
-        statusSyncLabel.setForeground(new Color(148, 163, 184));
-
-        statusOnlineLabel = headerBadge("Offline", Icons.get("offline", 12));
-        statusOnlineLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
-        statusOnlineLabel.setForeground(new Color(248, 113, 113));
-
-        JLabel bridgeAddr = headerBadge(
-            "Bridge  " + localIpv4Address() + ":45876", Icons.get("sync", 12));
-
+        // Removed sync indicators - C5 Place Home Ground operates standalone
+        
         JButton logoutBtn = new JButton("Logout");
         logoutBtn.setIcon(Icons.get("logout", 16));
         logoutBtn.setForeground(Color.WHITE);
@@ -340,13 +336,11 @@ public class MainFrame extends JFrame {
         logoutBtn.setContentAreaFilled(true);
         logoutBtn.setBorderPainted(false);
         logoutBtn.setBorder(new EmptyBorder(9, 12, 9, 12));
-        logoutBtn.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        logoutBtn.setFont(C5Fonts.interSemiBold(12));
         logoutBtn.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         logoutBtn.addActionListener(e -> doLogout());
 
-        right.add(statusSyncLabel);
-        right.add(statusOnlineLabel);
-        right.add(bridgeAddr);
+        // Removed sync status badges
         right.add(logoutBtn);
         header.add(right, BorderLayout.EAST);
         return header;
@@ -360,7 +354,7 @@ public class MainFrame extends JFrame {
             BorderFactory.createLineBorder(new Color(71, 85, 105), 1, true),
             new EmptyBorder(7, 10, 7, 10)));
         badge.setIconTextGap(6);
-        badge.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        badge.setFont(C5Fonts.inter(11));
         badge.setForeground(new Color(203, 213, 225));
         return badge;
     }
@@ -382,18 +376,18 @@ public class MainFrame extends JFrame {
         statusUserLabel = new JLabel(
             auth.getCurrentUser().getFullName() + " (" + auth.getCurrentUser().getRole() + ")");
         statusUserLabel.setIcon(Icons.get("user", 14));
-        statusUserLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        statusUserLabel.setFont(C5Fonts.inter(11));
         statusUserLabel.setForeground(new Color(148, 163, 184));
 
         statusTimeLabel = new JLabel();
-        statusTimeLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        statusTimeLabel.setFont(C5Fonts.inter(11));
         statusTimeLabel.setForeground(new Color(148, 163, 184));
         updateSessionTime();
 
         statusLicenseLabel = new JLabel();
-        statusLicenseLabel.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        statusLicenseLabel.setFont(C5Fonts.interSemiBold(11));
         statusLicenseLabel.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
-        statusLicenseLabel.setToolTipText("Click to manage your BizFlow POS license");
+        statusLicenseLabel.setToolTipText("Click to manage your C5 Place Home Ground license");
         statusLicenseLabel.addMouseListener(new MouseAdapter() {
             @Override public void mouseClicked(MouseEvent ev) {
                 LicenseService.LicenseSnapshot snap = LicenseService.getInstance().checkAccess();
@@ -405,12 +399,12 @@ public class MainFrame extends JFrame {
 
         // refresh indicator
         statusRefreshLabel = new JLabel("Not yet refreshed");
-        statusRefreshLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        statusRefreshLabel.setFont(C5Fonts.inter(11));
         statusRefreshLabel.setForeground(RetailThemeManager.TEXT_MUTED);
 
         // panel description
         statusPanelLabel = new JLabel();
-        statusPanelLabel.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        statusPanelLabel.setFont(C5Fonts.inter(Font.ITALIC, 11));
         statusPanelLabel.setForeground(new Color(100, 116, 139));
 
         left.add(statusUserLabel);
@@ -420,8 +414,8 @@ public class MainFrame extends JFrame {
         left.add(statusPanelLabel);
         bar.add(left, BorderLayout.WEST);
 
-        JLabel versionLabel = new JLabel("BizFlow POS v2.0  |  Offline-ready");
-        versionLabel.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+        JLabel versionLabel = new JLabel("C5 Place Home Ground v2.0  |  Standalone POS");
+        versionLabel.setFont(C5Fonts.inter(10));
         versionLabel.setForeground(new Color(71, 85, 105));
         bar.add(versionLabel, BorderLayout.EAST);
         return bar;
@@ -459,7 +453,7 @@ public class MainFrame extends JFrame {
                                 new LicenseActivationDialog(MainFrame.this, snap, false);
                             dlg.setVisible(true);
                             if (!dlg.isActivated()) {
-                                SyncService.getInstance().stop();
+                                // Sync removed - standalone
                                 com.retailpos.util.DatabaseManager.close();
                                 dispose();
                                 System.exit(0);
@@ -474,44 +468,12 @@ public class MainFrame extends JFrame {
     }
 
     // ═════════════════════════════════════════════════════════════════════════
-    //  Sync service  — refreshes panels after data lands
+    //  Sync service removed — C5 operates standalone
     // ═════════════════════════════════════════════════════════════════════════
 
     private void startSyncService() {
-        SyncService sync = SyncService.getInstance();
-        sync.addStateListener((state, message) -> SwingUtilities.invokeLater(() -> {
-            switch (state) {
-                case IDLE -> {
-                    statusSyncLabel.setIcon(Icons.get("online", 12));
-                    statusSyncLabel.setText(message);
-                    statusSyncLabel.setForeground(new Color(148, 163, 184));
-                    statusOnlineLabel.setIcon(Icons.get("online", 12));
-                    statusOnlineLabel.setText("Online");
-                    statusOnlineLabel.setForeground(new Color(74, 222, 128));
-                    // Only trigger panel refresh if new data actually arrived
-                    if (message.contains("down:") || message.contains("up:")) {
-                        refreshAllPanels();
-                    }
-                }
-                case SYNCING -> {
-                    statusSyncLabel.setIcon(Icons.get("syncing", 12));
-                    statusSyncLabel.setText("Syncing…");
-                    statusSyncLabel.setForeground(new Color(251, 191, 36));
-                    statusOnlineLabel.setIcon(Icons.get("online", 12));
-                    statusOnlineLabel.setText("Online");
-                    statusOnlineLabel.setForeground(new Color(74, 222, 128));
-                }
-                case ERROR -> {
-                    statusSyncLabel.setIcon(Icons.get("warning", 14));
-                    statusSyncLabel.setText(message);
-                    statusSyncLabel.setForeground(new Color(248, 113, 113));
-                    statusOnlineLabel.setIcon(Icons.get("offline", 12));
-                    statusOnlineLabel.setText("Offline");
-                    statusOnlineLabel.setForeground(new Color(248, 113, 113));
-                }
-            }
-        }));
-        if (settings.isAutoSync()) sync.start();
+        // Sync disabled for C5 Place Home Ground standalone operation
+        // No online sync required
     }
 
     // ═════════════════════════════════════════════════════════════════════════
@@ -566,7 +528,7 @@ public class MainFrame extends JFrame {
         if (r != JOptionPane.YES_OPTION) return;
         smartRefreshTimer.stop();
         AuthService.getInstance().logout();
-        SyncService.getInstance().stop();
+        // Sync removed - standalone operation
         dispose();
         SwingUtilities.invokeLater(() -> {
             try {

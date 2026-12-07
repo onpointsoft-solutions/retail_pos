@@ -3,7 +3,9 @@ package com.retailpos.view;
 import com.retailpos.model.Product;
 import com.retailpos.service.ProductService;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
@@ -86,7 +88,7 @@ public class StockCheckPanel extends JPanel {
         JPanel history = new JPanel(new BorderLayout(0, 8));
         history.setOpaque(false);
         JLabel title = RetailThemeManager.headerLabel("Recent Stock Checks");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        title.setFont(C5Fonts.interSemiBold(16));
         history.add(title, BorderLayout.NORTH);
         history.add(RetailThemeManager.scroll(historyTable), BorderLayout.CENTER);
         add(history, BorderLayout.SOUTH);
@@ -96,7 +98,7 @@ public class StockCheckPanel extends JPanel {
         JPanel panel = new JPanel(new BorderLayout(0, 4));
         panel.setOpaque(false);
         JLabel caption = RetailThemeManager.subLabel(label);
-        caption.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        caption.setFont(C5Fonts.inter(12));
         panel.add(caption, BorderLayout.NORTH);
         panel.add(value, BorderLayout.CENTER);
         return panel;
@@ -104,14 +106,14 @@ public class StockCheckPanel extends JPanel {
 
     private JLabel valueLabel(String text) {
         JLabel label = new JLabel(text);
-        label.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        label.setFont(C5Fonts.interSemiBold(15));
         label.setForeground(RetailThemeManager.TEXT);
         return label;
     }
 
     private JLabel metricLabel(String text) {
         JLabel label = valueLabel(text);
-        label.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        label.setFont(C5Fonts.outfitBold(28));
         label.setForeground(RetailThemeManager.PRIMARY);
         return label;
     }

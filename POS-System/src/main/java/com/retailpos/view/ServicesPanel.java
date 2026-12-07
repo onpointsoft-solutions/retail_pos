@@ -3,7 +3,9 @@ package com.retailpos.view;
 import com.retailpos.model.*;
 import com.retailpos.service.*;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
@@ -163,7 +165,7 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
 
     private JButton chipButton(String label, JobCard.Status status) {
         JButton b = new JButton(label);
-        b.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        b.setFont(C5Fonts.interSemiBold(11));
         b.setFocusPainted(false);
         b.setCursor(Cursor.getPredefinedCursor(Cursor.HAND_CURSOR));
         b.setBorder(BorderFactory.createCompoundBorder(
@@ -266,14 +268,14 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
 
     private JLabel detailLabel(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        l.setFont(C5Fonts.interSemiBold(12));
         l.setForeground(RetailThemeManager.TEXT);
         return l;
     }
 
     private JLabel captionLabel(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+        l.setFont(C5Fonts.inter(10));
         l.setForeground(RetailThemeManager.TEXT_MUTED);
         return l;
     }
@@ -462,7 +464,7 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
         header.setBackground(RetailThemeManager.NAVY);
         header.setBorder(new EmptyBorder(14, 18, 14, 18));
         JLabel title = new JLabel(isNew ? "New Job Card" : "Edit — " + existing.getJobNumber());
-        title.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        title.setFont(C5Fonts.interSemiBold(16));
         title.setForeground(Color.WHITE);
         title.setIcon(Icons.get("services", 20));
         header.add(title, BorderLayout.WEST);
@@ -589,12 +591,12 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
         header.setBackground(RetailThemeManager.NAVY);
         header.setBorder(new EmptyBorder(12, 18, 12, 18));
         JLabel title = new JLabel("Quotation · " + jc.getJobNumber());
-        title.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        title.setFont(C5Fonts.interSemiBold(15));
         title.setForeground(Color.WHITE);
         title.setIcon(Icons.get("purchases", 18));
         JLabel sub = new JLabel(jc.getCustomerName()
             + "  ·  Asset: " + jc.getAssetDescription());
-        sub.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        sub.setFont(C5Fonts.inter(12));
         sub.setForeground(new Color(148, 163, 184));
         JPanel htxt = new JPanel(new GridLayout(2, 1, 0, 2));
         htxt.setOpaque(false);
@@ -745,7 +747,7 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
 
         JLabel labourLine = new JLabel("Labour / Service: KES "
             + String.format("%,.2f", jc.getTotalLabour()));
-        labourLine.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        labourLine.setFont(C5Fonts.inter(Font.ITALIC, 12));
         labourLine.setForeground(RetailThemeManager.TEXT_MUTED);
 
         JPanel totalsPanel = new JPanel(new GridBagLayout());
@@ -953,7 +955,7 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
 
     private JTextArea area(String val, int rows) {
         JTextArea a = new JTextArea(val == null ? "" : val, rows, 0);
-        a.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        a.setFont(C5Fonts.inter(13));
         a.setLineWrap(true); a.setWrapStyleWord(true);
         a.setBorder(new EmptyBorder(4, 6, 4, 6));
         return a;
@@ -963,7 +965,7 @@ public class ServicesPanel extends JPanel implements com.retailpos.ui.Refreshabl
         gc.gridy = row; gc.gridx = 0; gc.weightx = 0;
         gc.anchor = GridBagConstraints.EAST;
         JLabel lbl = new JLabel(label + ":");
-        lbl.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        lbl.setFont(C5Fonts.inter(12));
         lbl.setForeground(RetailThemeManager.TEXT_MUTED);
         p.add(lbl, gc);
         gc.gridx = 1; gc.weightx = 1;

@@ -224,6 +224,23 @@ public class PrintService {
             } catch (Exception ignored) {}
         }
 
+        // ── eTIMS / KRA block ───────────────────────────────────────────────────
+        if (settings.isEtimsEnabled()) {
+            String status = enriched.getEtimsStatus();
+            if (status == null || status.isBlank()) status = "PENDING";
+            doc.add(new com.itextpdf.text.Chunk(com.itextpdf.text.Chunk.NEWLINE));
+            if ("SUBMITTED".equals(status)) {
+                String kraNo = enriched.getEtimsRcptNo();
+                if (kraNo != null && !kraNo.isBlank())
+                    para(doc, "KRA Invoice No: " + kraNo, small, com.itextpdf.text.Element.ALIGN_CENTER);
+                para(doc, "eTIMS: Submitted to KRA", small, com.itextpdf.text.Element.ALIGN_CENTER);
+            } else if ("FAILED".equals(status)) {
+                para(doc, "[KRA submission failed - retry pending]", muted, com.itextpdf.text.Element.ALIGN_CENTER);
+            } else {
+                para(doc, "[Pending KRA submission]", muted, com.itextpdf.text.Element.ALIGN_CENTER);
+            }
+        }
+
         // ── Footer ────────────────────────────────────────────────────────────
         if (!settings.getStoreFooter().isBlank()) {
             doc.add(new com.itextpdf.text.Chunk(com.itextpdf.text.Chunk.NEWLINE));
@@ -428,6 +445,24 @@ public class PrintService {
                         (int) pf.getImageableWidth() - 20, 25);
                     g.drawImage(bc, 10, y, null); y += 33;
                 } catch (Exception ignored) {}
+            }
+
+            // ── eTIMS / KRA block ─────────────────────────────────────────────
+            if (s.isEtimsEnabled()) {
+                String status = sale.getEtimsStatus();
+                if (status == null || status.isBlank()) status = "PENDING";
+                g.drawString(repeat("-", cols), 10, y); y += lh;
+                if ("SUBMITTED".equals(status)) {
+                    String kraNo = sale.getEtimsRcptNo();
+                    if (kraNo != null && !kraNo.isBlank())
+                        g.drawString(center("KRA Invoice: " + kraNo, cols), 10, y); y += lh;
+                    g.drawString(center("eTIMS: Submitted to KRA", cols), 10, y); y += lh;
+                } else if ("FAILED".equals(status)) {
+                    g.drawString(center("[KRA submission failed - retry pending]", cols), 10, y); y += lh;
+                } else {
+                    g.drawString(center("[Pending KRA submission]", cols), 10, y); y += lh;
+                }
+                g.drawString(repeat("-", cols), 10, y); y += lh;
             }
 
             // ── Footer ────────────────────────────────────────────────────────

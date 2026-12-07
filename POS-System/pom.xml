@@ -10,8 +10,8 @@
     <version>2.0.0</version>
     <packaging>jar</packaging>
 
-    <name>BizFlow POS System</name>
-    <description>Desktop Point of Sale system for Retail / Supermarket</description>
+    <name>C5 Place Home Ground POS</name>
+    <description>Premium nightlife POS system for C5 Place Home Ground</description>
 
     <properties>
         <maven.compiler.source>21</maven.compiler.source>
@@ -124,7 +124,7 @@
     </dependencies>
 
     <build>
-        <finalName>BizFlowPOS</finalName>
+        <finalName>C5PlaceHomeGround</finalName>
 
         <plugins>
             <plugin>

@@ -6,6 +6,7 @@ import com.retailpos.service.AuthService;
 import com.retailpos.service.SaleService;
 import com.retailpos.service.MpesaUdpBridge;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -61,17 +62,17 @@ public class PaymentDialog extends JDialog {
         JPanel header = new JPanel(new GridLayout(2, 1, 0, 4));
         header.setOpaque(false);
         JLabel ttl = new JLabel("Total Due");
-        ttl.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        ttl.setFont(C5Fonts.inter(13));
         ttl.setForeground(RetailThemeManager.TEXT_MUTED);
         totalLabel = new JLabel(String.format("KES %.2f", grandTotal));
-        totalLabel.setFont(new Font("Segoe UI", Font.BOLD, 32));
+        totalLabel.setFont(C5Fonts.outfitBold(32));
         totalLabel.setForeground(RetailThemeManager.PRIMARY);
         header.add(ttl); header.add(totalLabel);
         root.add(header, BorderLayout.NORTH);
 
         // Tabs
         methodTabs = new JTabbedPane();
-        methodTabs.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        methodTabs.setFont(C5Fonts.interSemiBold(13));
         methodTabs.addTab("Cash", buildCashTab());
         methodTabs.addTab("M-Pesa", buildRefTab("M-Pesa confirmation reference:", "MPESA"));
         methodTabs.addTab("Card", buildRefTab("Card Reference / Last 4 digits:", "CARD"));
@@ -84,7 +85,7 @@ public class PaymentDialog extends JDialog {
         actions.setOpaque(false);
         JButton cancel = RetailThemeManager.secondaryButton("Cancel");
         JButton complete = RetailThemeManager.successButton("✔  COMPLETE SALE");
-        complete.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        complete.setFont(C5Fonts.interSemiBold(15));
         cancel.addActionListener(e -> dispose());
         complete.addActionListener(e -> completeSale());
         actions.add(cancel); actions.add(complete);
@@ -110,12 +111,12 @@ public class PaymentDialog extends JDialog {
 
         g.gridy = 0;
         JLabel lbl = new JLabel("Cash Tendered (KES):");
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lbl.setFont(C5Fonts.interSemiBold(13));
         p.add(lbl, g);
 
         g.gridy = 1;
         cashTenderedField = RetailThemeManager.styledField();
-        cashTenderedField.setFont(new Font("Segoe UI", Font.PLAIN, 18));
+        cashTenderedField.setFont(C5Fonts.inter(18));
         cashTenderedField.setPreferredSize(new Dimension(300, 48));
         cashTenderedField.setText(String.format("%.2f", grandTotal));
         cashTenderedField.selectAll();
@@ -123,7 +124,7 @@ public class PaymentDialog extends JDialog {
 
         g.gridy = 2;
         changeLabel = new JLabel("Change: KES 0.00");
-        changeLabel.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        changeLabel.setFont(C5Fonts.interSemiBold(16));
         changeLabel.setForeground(RetailThemeManager.ACCENT);
         p.add(changeLabel, g);
 
@@ -152,30 +153,26 @@ public class PaymentDialog extends JDialog {
         p.setBorder(new EmptyBorder(20, 10, 10, 10));
         GridBagConstraints g = new GridBagConstraints();
         g.gridx = 0; g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1; g.insets = new Insets(6, 0, 6, 0);
+        
         g.gridy = 0;
         JLabel lbl = new JLabel(labelText);
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lbl.setFont(C5Fonts.interSemiBold(13));
         p.add(lbl, g);
+        
         g.gridy = 1;
         JTextField referenceField = RetailThemeManager.styledField();
         referenceField.setPreferredSize(new Dimension(300, 44));
         assignReferenceField(method, referenceField);
         p.add(referenceField, g);
-        if ("MPESA".equals(method)) {
-            g.gridy = 2;
-            JButton recentPayments = RetailThemeManager.primaryButton("Select verified phone payment");
-            recentPayments.addActionListener(e -> selectRecentMpesaPayment());
-            p.add(recentPayments, g);
-            g.gridy = 3;
-        } else {
-            g.gridy = 2;
-        }
+        
+        g.gridy = 2;
         JLabel hint = new JLabel("MPESA".equals(method)
-            ? "Use a recent BizFlow Bridge payment above. Enter a reference manually only when the phone bridge is unavailable."
+            ? "Enter the M-Pesa transaction code (e.g., RH12AB3CD4)"
             : "(Optional) Enter transaction reference for records");
-        hint.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        hint.setFont(C5Fonts.inter(11));
         hint.setForeground(RetailThemeManager.TEXT_MUTED);
         p.add(hint, g);
+        
         return p;
     }
 
@@ -188,22 +185,6 @@ public class PaymentDialog extends JDialog {
         }
     }
 
-    private void selectRecentMpesaPayment() {
-        List<MpesaUdpBridge.PaymentNotice> payments = MpesaUdpBridge.getInstance().recentPayments();
-        if (payments.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "No M-Pesa payments received from BizFlow Bridge yet.\nEnsure the phone is on the same Wi-Fi network and points to UDP port " + MpesaUdpBridge.PORT + ".");
-            return;
-        }
-        MpesaUdpBridge.PaymentNotice selected = (MpesaUdpBridge.PaymentNotice) JOptionPane.showInputDialog(
-            this, "Select the matching M-Pesa payment:", "Recent M-Pesa payments", JOptionPane.PLAIN_MESSAGE,
-            null, payments.toArray(), payments.get(0));
-        if (selected != null && mpesaReferenceField != null) {
-            mpesaReferenceField.setText(selected.code);
-            mpesaReferenceField.requestFocusInWindow();
-            mpesaReferenceField.selectAll();
-        }
-    }
-
     private JPanel buildSplitTab() {
         JPanel p = new JPanel(new GridBagLayout());
         p.setBackground(RetailThemeManager.CARD_BG);
@@ -212,7 +193,7 @@ public class PaymentDialog extends JDialog {
         g.fill = GridBagConstraints.HORIZONTAL; g.weightx = 1; g.insets = new Insets(4, 0, 4, 0);
 
         JLabel hint = new JLabel(String.format("Split payment must total: KES %.2f", grandTotal));
-        hint.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        hint.setFont(C5Fonts.interSemiBold(12));
         hint.setForeground(RetailThemeManager.TEXT_MUTED);
         g.gridx = 0; g.gridwidth = 2; g.gridy = 0; p.add(hint, g);
         g.gridwidth = 1;
@@ -223,7 +204,7 @@ public class PaymentDialog extends JDialog {
 
         g.gridx = 0; g.gridy = 4; g.gridwidth = 2;
         splitRemainingLabel = new JLabel("Remaining: KES " + String.format("%.2f", grandTotal));
-        splitRemainingLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        splitRemainingLabel.setFont(C5Fonts.interSemiBold(14));
         splitRemainingLabel.setForeground(RetailThemeManager.DANGER);
         p.add(splitRemainingLabel, g);
 
@@ -241,7 +222,7 @@ public class PaymentDialog extends JDialog {
     private JTextField addSplitRow(JPanel p, GridBagConstraints g, int row, String lbl) {
         g.gridx = 0; g.gridy = row; g.weightx = 0.4;
         JLabel l = new JLabel(lbl);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        l.setFont(C5Fonts.interSemiBold(12));
         p.add(l, g);
         g.gridx = 1; g.weightx = 0.6;
         JTextField f = RetailThemeManager.styledField();

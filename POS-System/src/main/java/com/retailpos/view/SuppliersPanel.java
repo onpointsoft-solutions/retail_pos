@@ -3,7 +3,9 @@ package com.retailpos.view;
 import com.retailpos.model.Supplier;
 import com.retailpos.repository.SupplierRepository;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
@@ -170,7 +172,7 @@ public class SuppliersPanel extends JPanel implements com.retailpos.ui.Refreshab
 
         JLabel errorLbl = new JLabel(" ");
         errorLbl.setForeground(RetailThemeManager.DANGER);
-        errorLbl.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        errorLbl.setFont(C5Fonts.inter(Font.ITALIC, 12));
         errorLbl.setBorder(new EmptyBorder(4, 24, 0, 24));
         d.add(errorLbl, BorderLayout.NORTH);
         d.add(form, BorderLayout.CENTER);
@@ -230,7 +232,7 @@ public class SuppliersPanel extends JPanel implements com.retailpos.ui.Refreshab
     private JTextField field(JPanel p, GridBagConstraints g, int row, String label) {
         g.gridx = 0; g.gridy = row; g.weightx = 0;
         JLabel l = new JLabel(label);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        l.setFont(C5Fonts.interSemiBold(13));
         p.add(l, g);
         g.gridy = row + 1; g.weightx = 1;
         JTextField f = RetailThemeManager.styledField();

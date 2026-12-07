@@ -4,7 +4,9 @@ import com.retailpos.model.*;
 import com.retailpos.repository.SettingsRepository;
 import com.retailpos.service.*;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
@@ -85,7 +87,7 @@ public class SalesPanel extends JPanel implements com.retailpos.ui.Refreshable {
         searchBar.setOpaque(false);
         JLabel searchIcon = new JLabel(Icons.get("search", 20));
         searchField = RetailThemeManager.styledField();
-        searchField.setFont(new Font("Segoe UI", Font.PLAIN, 15));
+        searchField.setFont(C5Fonts.inter(15));
         searchField.putClientProperty("JTextField.placeholderText",
             "Scan barcode or type product name / SKU  [F3]");
         searchBar.add(searchIcon, BorderLayout.WEST);
@@ -116,17 +118,17 @@ public class SalesPanel extends JPanel implements com.retailpos.ui.Refreshable {
         JPanel sortPanel = new JPanel(new FlowLayout(FlowLayout.RIGHT, 4, 0));
         sortPanel.setOpaque(false);
         JLabel sortLabel = new JLabel("Sort:");
-        sortLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        sortLabel.setFont(C5Fonts.inter(11));
         sortLabel.setForeground(RetailThemeManager.TEXT_MUTED);
         String[] sortOptions = {"Name", "Price (Low-High)", "Price (High-Low)", "Stock"};
         JComboBox<String> sortCombo = new JComboBox<>(sortOptions);
-        sortCombo.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        sortCombo.setFont(C5Fonts.inter(11));
         sortCombo.addActionListener(e -> sortProductGrid((String) sortCombo.getSelectedItem()));
         sortPanel.add(sortLabel);
         sortPanel.add(sortCombo);
         
         JButton clearFiltersBtn = RetailThemeManager.secondaryButton("Clear");
-        clearFiltersBtn.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        clearFiltersBtn.setFont(C5Fonts.inter(11));
         clearFiltersBtn.addActionListener(e -> clearFilters());
         sortPanel.add(clearFiltersBtn);
         
@@ -138,7 +140,7 @@ public class SalesPanel extends JPanel implements com.retailpos.ui.Refreshable {
         // Status/warning label
         stockWarningLabel = new JLabel("Loading products…");
         stockWarningLabel.setForeground(RetailThemeManager.TEXT_MUTED);
-        stockWarningLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        stockWarningLabel.setFont(C5Fonts.inter(Font.ITALIC, 12));
         left.add(stockWarningLabel, BorderLayout.SOUTH);
 
         // RIGHT: Cart
@@ -213,14 +215,14 @@ public class SalesPanel extends JPanel implements com.retailpos.ui.Refreshable {
         discountLabel = addTotalRow(totalsPanel, "Discount:", "0.00");
         taxLabel      = addTotalRow(totalsPanel, "VAT (" + String.format("%.0f%%", settings.getTaxRate()) + "):", "0.00");
         totalLabel    = addTotalRow(totalsPanel, "TOTAL:", "KES 0.00");
-        totalLabel.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        totalLabel.setFont(C5Fonts.outfitSemiBold(18));
         totalLabel.setForeground(RetailThemeManager.PRIMARY);
 
         // Customer bar
         JPanel custBar = new JPanel(new BorderLayout(8, 0));
         custBar.setOpaque(false);
         customerLabel = new JLabel("No customer attached");
-        customerLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        customerLabel.setFont(C5Fonts.inter(Font.ITALIC, 12));
         customerLabel.setForeground(RetailThemeManager.TEXT_MUTED);
         JButton attachCust = RetailThemeManager.secondaryButton("Customer", "user");
         attachCust.addActionListener(e -> showCustomerSearch());
@@ -250,7 +252,7 @@ public class SalesPanel extends JPanel implements com.retailpos.ui.Refreshable {
         JButton suspendBtn = RetailThemeManager.secondaryButton("Suspend", "suspend");
         JButton resumeBtn  = RetailThemeManager.secondaryButton("Resume", "resume");
         JButton clearBtn   = RetailThemeManager.dangerButton("Clear", "delete");
-        payBtn.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        payBtn.setFont(C5Fonts.interSemiBold(14));
         payBtn.addActionListener(e -> openPaymentDialog());
         suspendBtn.addActionListener(e -> suspendSale());
         resumeBtn.addActionListener(e -> resumeSale());
@@ -280,10 +282,10 @@ public class SalesPanel extends JPanel implements com.retailpos.ui.Refreshable {
 
     private JLabel addTotalRow(JPanel parent, String name, String val) {
         JLabel lname = new JLabel(name);
-        lname.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        lname.setFont(C5Fonts.inter(13));
         lname.setForeground(RetailThemeManager.TEXT_MUTED);
         JLabel lval = new JLabel(val);
-        lval.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        lval.setFont(C5Fonts.interSemiBold(13));
         lval.setHorizontalAlignment(SwingConstants.RIGHT);
         parent.add(lname); parent.add(lval);
         return lval;
@@ -857,7 +859,7 @@ public class SalesPanel extends JPanel implements com.retailpos.ui.Refreshable {
             String initial = p.getName() != null && !p.getName().isEmpty()
                 ? String.valueOf(p.getName().charAt(0)).toUpperCase() : "?";
             JLabel initLbl = new JLabel(initial);
-            initLbl.setFont(new Font("Segoe UI", Font.BOLD, 18));
+            initLbl.setFont(C5Fonts.outfitSemiBold(18));
             initLbl.setForeground(accentColor);
             circle.add(initLbl);
             imageArea.add(circle);
@@ -869,17 +871,17 @@ public class SalesPanel extends JPanel implements com.retailpos.ui.Refreshable {
         textBlock.setOpaque(false);
 
         JLabel nameLabel = new JLabel("<html><b>" + escHtml(p.getName()) + "</b></html>");
-        nameLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        nameLabel.setFont(C5Fonts.interSemiBold(12));
         nameLabel.setForeground(RetailThemeManager.TEXT);
         nameLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel catLabel = new JLabel(catName.isEmpty() ? " " : catName);
-        catLabel.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+        catLabel.setFont(C5Fonts.inter(10));
         catLabel.setForeground(RetailThemeManager.TEXT_MUTED);
         catLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel priceLabel = new JLabel("KES " + String.format("%.0f", p.getSellingPrice()));
-        priceLabel.setFont(new Font("Segoe UI", Font.BOLD, 14));
+        priceLabel.setFont(C5Fonts.interSemiBold(14));
         priceLabel.setForeground(RetailThemeManager.PRIMARY);
         priceLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
@@ -902,7 +904,7 @@ public class SalesPanel extends JPanel implements com.retailpos.ui.Refreshable {
                 super.paintComponent(g);
             }
         };
-        stockLabel.setFont(new Font("Segoe UI", Font.PLAIN, 9));
+        stockLabel.setFont(C5Fonts.inter(9));
         // Foreground is set dynamically via FlatLaf theme propagation; use accent as a fallback
         stockLabel.setForeground(accentColor);
         stockLabel.setOpaque(false);

@@ -84,7 +84,7 @@ public final class LicenseService {
     }
 
     public synchronized LicenseSnapshot activate(String licenseKey, String apiUrl) throws Exception {
-        if (isBlank(licenseKey)) throw new IllegalArgumentException("Enter a BizFlow POS license key.");
+        if (isBlank(licenseKey)) throw new IllegalArgumentException("Enter a C5 Place Home Ground license key.");
         String normalizedUrl = normalizeApiUrl(apiUrl);
         if (isBlank(normalizedUrl)) throw new IllegalArgumentException("Enter the licensing backend URL.");
 
@@ -169,7 +169,7 @@ public final class LicenseService {
             Status.EXPIRED,
             "Free Trial",
             expiresAt,
-            "Your 30-day free trial has ended. Activate BizFlow POS to continue."
+            "Your 30-day free trial has ended. Activate C5 Place Home Ground to continue."
         );
     }
 
@@ -205,7 +205,7 @@ public final class LicenseService {
         if (!isBlank(existingBusinessId) && !existingBusinessId.equalsIgnoreCase(businessId)) {
             throw new IllegalStateException(
                 "This database already belongs to another business. "
-                    + "Use a new BizFlow POS database before activating a different business."
+                    + "Use a new C5 Place Home Ground database before activating a different business."
             );
         }
         boolean firstBusinessBinding = isBlank(existingBusinessId);

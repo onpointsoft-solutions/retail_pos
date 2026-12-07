@@ -118,6 +118,9 @@ public class AppSettings {
     /** Maps cashier_id → daily revenue target (KES). Serialised by Gson. */
     private java.util.Map<String, Double> cashierTargets = new java.util.HashMap<>();
 
+    /** Enable eTIMS electronic invoicing display on receipts. */
+    private boolean etimsEnabled = false;
+
     public java.util.Map<String, Double> getCashierTargets() {
         if (cashierTargets == null) cashierTargets = new java.util.HashMap<>();
         return cashierTargets;
@@ -125,6 +128,10 @@ public class AppSettings {
     public void setCashierTargets(java.util.Map<String, Double> cashierTargets) {
         this.cashierTargets = cashierTargets;
     }
+
+    // ── eTIMS ─────────────────────────────────────────────────────────────────
+    public boolean isEtimsEnabled() { return etimsEnabled; }
+    public void setEtimsEnabled(boolean etimsEnabled) { this.etimsEnabled = etimsEnabled; }
     /** Returns this cashier's daily target, defaulting to KES 5 000. */
     public double getCashierTarget(String cashierId) {
         if (cashierTargets == null || cashierId == null) return 5000.0;

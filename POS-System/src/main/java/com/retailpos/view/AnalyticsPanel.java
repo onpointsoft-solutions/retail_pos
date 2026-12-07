@@ -5,7 +5,9 @@ import com.retailpos.repository.ExpenseRepository;
 import com.retailpos.service.AuthService;
 import com.retailpos.service.ReportService;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -91,7 +93,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
 
     // ── Content layout ────────────────────────────────────────────────────────
 
-    private JPanel buildContent() {
+    private JComponent buildContent() {
         incomeChart   = new IncomeExpenseChart();
         plPanel       = new PLStatementPanel();
         basketPanel   = new MarketBasketPanel();
@@ -99,85 +101,83 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
         sparkLine     = new SparkLineChart();
         demandHeatmap = new DemandHeatmapChart();
 
-        // ── Top row: bar chart (fills width) + donut sidebar ─────────────────
+        JTabbedPane tabs = new JTabbedPane(JTabbedPane.TOP);
+        tabs.setFont(C5Fonts.interSemiBold(12));
+
+        // ── Tab 1: Overview — income vs expenses + donut + spark line ───────
+        JPanel overviewTab = new JPanel(new BorderLayout(0, 8));
+        overviewTab.setOpaque(false);
+        overviewTab.setBorder(new EmptyBorder(10, 12, 10, 12));
+
+        // Top row: bar chart fills width, donut on the right
         JPanel topRow = new JPanel(new BorderLayout(8, 0));
         topRow.setOpaque(false);
-
+        incomeChart.setPreferredSize(new Dimension(0, 280));
         JPanel incomeCard = titled("Income vs Expenses — Monthly", incomeChart);
-        incomeChart.setPreferredSize(new Dimension(0, 260));
-
-        JPanel donutCard = titled("Revenue by Category", categoryDonut);
-        donutCard.setPreferredSize(new Dimension(270, 0));
-
+        JPanel donutCard  = titled("Revenue by Category", categoryDonut);
+        donutCard.setPreferredSize(new Dimension(280, 0));
+        donutCard.setMaximumSize(new Dimension(300, Integer.MAX_VALUE));
         topRow.add(incomeCard, BorderLayout.CENTER);
         topRow.add(donutCard,  BorderLayout.EAST);
 
-        // ── Bottom tabs: P&L | Market Basket ─────────────────────────────────
-        JTabbedPane bottomTabs = new JTabbedPane();
-        bottomTabs.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        // Bottom: spark line trend
+        sparkLine.setPreferredSize(new Dimension(0, 130));
+        JPanel sparkCard = titled("Daily Revenue & Profit Trend", sparkLine);
+        sparkCard.setPreferredSize(new Dimension(0, 170));
 
-        // P&L tab — table fills the whole pane
+        JSplitPane overviewSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, topRow, sparkCard);
+        overviewSplit.setResizeWeight(0.65);
+        overviewSplit.setDividerSize(6);
+        overviewSplit.setOpaque(false);
+        overviewTab.add(overviewSplit, BorderLayout.CENTER);
+
+        tabs.addTab("Overview", Icons.get("dashboard", 14), overviewTab);
+
+        // ── Tab 2: Profit & Loss Statement ──────────────────────────────────
         JScrollPane plScroll = RetailThemeManager.scroll(plPanel.table);
         plScroll.setBorder(null);
         JPanel plTab = new JPanel(new BorderLayout(0, 6));
         plTab.setBackground(RetailThemeManager.SURFACE);
-        plTab.setBorder(new EmptyBorder(6, 8, 6, 8));
+        plTab.setBorder(new EmptyBorder(10, 12, 10, 12));
         JLabel plHint = new JLabel("Waterfall P&L for the selected period. Green = positive, Red = negative.");
-        plHint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        plHint.setFont(C5Fonts.inter(Font.ITALIC, 11));
         plHint.setForeground(RetailThemeManager.TEXT_MUTED);
-        plTab.add(plHint,    BorderLayout.NORTH);
-        plTab.add(plScroll,  BorderLayout.CENTER);
-        bottomTabs.addTab("Profit & Loss Statement", Icons.get("reports", 14), plTab);
+        plTab.add(plHint,   BorderLayout.NORTH);
+        plTab.add(plScroll, BorderLayout.CENTER);
+        tabs.addTab("Profit & Loss", Icons.get("reports", 14), plTab);
 
-        // Market Basket tab — heatmap on top, table below in split pane
+        // ── Tab 3: Market Basket ────────────────────────────────────────────
         JScrollPane basketTableScroll = RetailThemeManager.scroll(basketPanel.table);
         basketTableScroll.setBorder(null);
         JSplitPane basketSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT,
             basketPanel.heatmap, basketTableScroll);
-        basketSplit.setResizeWeight(0.40);
+        basketSplit.setResizeWeight(0.45);
         basketSplit.setDividerSize(6);
         basketSplit.setOpaque(false);
-        JPanel basketTab = new JPanel(new BorderLayout(0, 4));
+        JPanel basketTab = new JPanel(new BorderLayout(0, 6));
         basketTab.setBackground(RetailThemeManager.SURFACE);
-        basketTab.setBorder(new EmptyBorder(6, 8, 6, 8));
+        basketTab.setBorder(new EmptyBorder(10, 12, 10, 12));
         JLabel basketHint = new JLabel(
             "Heatmap: darker cell = more co-purchases. Table: Lift > 3 (green) = strong association.");
-        basketHint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        basketHint.setFont(C5Fonts.inter(Font.ITALIC, 11));
         basketHint.setForeground(RetailThemeManager.TEXT_MUTED);
         basketTab.add(basketHint,  BorderLayout.NORTH);
         basketTab.add(basketSplit, BorderLayout.CENTER);
-        bottomTabs.addTab("Market Basket — Products Bought Together",
-            Icons.get("products", 14), basketTab);
+        tabs.addTab("Market Basket", Icons.get("products", 14), basketTab);
 
-        // ── Demand Heatmap tab ────────────────────────────────────────────────
-        JPanel heatmapTab = new JPanel(new BorderLayout(0, 4));
+        // ── Tab 4: Demand Heatmap ───────────────────────────────────────────
+        JPanel heatmapTab = new JPanel(new BorderLayout(0, 6));
         heatmapTab.setBackground(RetailThemeManager.SURFACE);
-        heatmapTab.setBorder(new EmptyBorder(6, 8, 6, 8));
+        heatmapTab.setBorder(new EmptyBorder(10, 12, 10, 12));
         JLabel heatmapHint = new JLabel(
             "Colour intensity = transaction volume. Darker blue = busier. Click Analyse to load.");
-        heatmapHint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        heatmapHint.setFont(C5Fonts.inter(Font.ITALIC, 11));
         heatmapHint.setForeground(RetailThemeManager.TEXT_MUTED);
-        heatmapTab.add(heatmapHint,    BorderLayout.NORTH);
-        heatmapTab.add(demandHeatmap,  BorderLayout.CENTER);
-        bottomTabs.addTab("Demand Heatmap", Icons.get("reports", 14), heatmapTab);
+        heatmapTab.add(heatmapHint,   BorderLayout.NORTH);
+        heatmapTab.add(demandHeatmap, BorderLayout.CENTER);
+        tabs.addTab("Demand Heatmap", Icons.get("reports", 14), heatmapTab);
 
-        // ── Spark line strip ─────────────────────────────────────────────────
-        JPanel sparkCard = titled("Daily Revenue & Profit Trend", sparkLine);
-        sparkLine.setPreferredSize(new Dimension(0, 120));
-        sparkCard.setPreferredSize(new Dimension(0, 155));
-
-        // ── Outer vertical split: top row vs bottom tabs ─────────────────────
-        JSplitPane mainSplit = new JSplitPane(JSplitPane.VERTICAL_SPLIT, topRow, bottomTabs);
-        mainSplit.setResizeWeight(0.45);
-        mainSplit.setDividerSize(7);
-        mainSplit.setOpaque(false);
-
-        JPanel outer = new JPanel(new BorderLayout(0, 6));
-        outer.setOpaque(false);
-        outer.setBorder(new EmptyBorder(10, 12, 6, 12));
-        outer.add(mainSplit,  BorderLayout.CENTER);
-        outer.add(sparkCard,  BorderLayout.SOUTH);
-        return outer;
+        return tabs;
     }
 
     private JPanel buildStatusBar() {
@@ -185,7 +185,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
         bar.setBackground(RetailThemeManager.SURFACE);
         bar.setBorder(BorderFactory.createMatteBorder(1, 0, 0, 0, RetailThemeManager.BORDER));
         statusLabel = new JLabel("Select a date range and click Analyse.");
-        statusLabel.setFont(new Font("Segoe UI", Font.ITALIC, 12));
+        statusLabel.setFont(C5Fonts.inter(Font.ITALIC, 12));
         statusLabel.setForeground(RetailThemeManager.TEXT_MUTED);
         bar.add(statusLabel);
         return bar;
@@ -198,7 +198,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
             BorderFactory.createLineBorder(RetailThemeManager.BORDER, 1, true),
             new EmptyBorder(10, 12, 10, 12)));
         JLabel lbl = new JLabel(title);
-        lbl.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        lbl.setFont(C5Fonts.interSemiBold(12));
         lbl.setForeground(RetailThemeManager.TEXT);
         lbl.setBorder(new EmptyBorder(0, 0, 6, 0));
         card.add(lbl,   BorderLayout.NORTH);
@@ -334,7 +334,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
                 int y = padT + chartH - (int)(chartH * i / (double)gridLines);
                 g.drawLine(padL, y, padL + chartW, y);
                 g.setColor(RetailThemeManager.TEXT_MUTED);
-                g.setFont(new Font("Segoe UI", Font.PLAIN, 9));
+                g.setFont(C5Fonts.inter(9));
                 String lbl = formatK(maxVal * i / gridLines);
                 g.drawString(lbl, padL - g.getFontMetrics().stringWidth(lbl) - 4, y + 4);
                 g.setColor(RetailThemeManager.BORDER);
@@ -383,7 +383,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
 
                 // x label
                 g.setColor(RetailThemeManager.TEXT_MUTED);
-                g.setFont(new Font("Segoe UI", Font.PLAIN, 9));
+                g.setFont(C5Fonts.inter(9));
                 String month = row.getOrDefault("month","").toString();
                 if (month.length() >= 7) {
                     try {
@@ -421,14 +421,14 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
             // tooltip
             if (tooltip != null) {
                 JLabel tip = new JLabel(tooltip);
-                tip.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+                tip.setFont(C5Fonts.inter(11));
                 Dimension ps = tip.getPreferredSize();
                 int tx = Math.min(tooltipX + 10, w - ps.width - 8);
                 int ty = Math.max(tooltipY - ps.height - 10, padT);
                 g.setColor(new Color(0,0,0,140));
                 g.fillRoundRect(tx-6, ty-4, ps.width+12, ps.height+12, 8, 8);
                 g.setColor(Color.WHITE);
-                g.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+                g.setFont(C5Fonts.inter(11));
                 for (String line : tooltip.replaceAll("<[^>]+>","").split("\n")) {
                     g.drawString(line.trim(), tx, ty += 14);
                 }
@@ -482,20 +482,20 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
             g.fillOval(ix, iy, inner, inner);
 
             // centre label
-            g.setFont(new Font("Segoe UI", Font.BOLD, 11));
+            g.setFont(C5Fonts.interSemiBold(11));
             g.setColor(RetailThemeManager.TEXT_MUTED);
             String centreLabel = "Revenue";
             int clw = g.getFontMetrics().stringWidth(centreLabel);
             g.drawString(centreLabel, w/2 - clw/2, iy + inner/2 - 4);
             g.setColor(RetailThemeManager.TEXT);
-            g.setFont(new Font("Segoe UI", Font.BOLD, 13));
+            g.setFont(C5Fonts.interSemiBold(13));
             String centreVal = formatK(total);
             int cvw = g.getFontMetrics().stringWidth(centreVal);
             g.drawString(centreVal, w/2 - cvw/2, iy + inner/2 + 14);
 
             // legend below
             int ly = y + diameter + 12;
-            g.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+            g.setFont(C5Fonts.inter(10));
             int col = 0, lx = 8;
             for (int i = 0; i < Math.min(data.size(), 8); i++) {
                 String cat = data.get(i).getOrDefault("category","?").toString();
@@ -761,7 +761,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
             int offX = labelW, offY = labelH;
 
             // column labels (rotated)
-            g.setFont(new Font("Segoe UI", Font.PLAIN, 9));
+            g.setFont(C5Fonts.inter(9));
             g.setColor(RetailThemeManager.TEXT_MUTED);
             for (int j = 0; j < n; j++) {
                 String lbl = shorten(products.get(j), 10);
@@ -776,7 +776,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
             for (int i = 0; i < n; i++) {
                 String rowLabel = shorten(products.get(i), 12);
                 g.setColor(RetailThemeManager.TEXT_MUTED);
-                g.setFont(new Font("Segoe UI", Font.PLAIN, 9));
+                g.setFont(C5Fonts.inter(9));
                 int fw = g.getFontMetrics().stringWidth(rowLabel);
                 g.drawString(rowLabel, offX - fw - 3, offY + i*cellSize + cellSize/2 + 4);
 
@@ -805,7 +805,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
 
             // tooltip
             if (tooltip != null) {
-                g.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+                g.setFont(C5Fonts.inter(11));
                 int tw2 = g.getFontMetrics().stringWidth(tooltip) + 16;
                 int tx = Math.min(ttX+10, w-tw2-4), ty = Math.max(ttY-22, 4);
                 g.setColor(new Color(0,0,0,150));
@@ -952,7 +952,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
             BorderFactory.createMatteBorder(0, 0, 1, 0, RetailThemeManager.BORDER),
             new EmptyBorder(14, 20, 14, 20)));
         JLabel headerTitle = new JLabel(isNew ? "  Add Expense" : "  Edit Expense");
-        headerTitle.setFont(new Font("Segoe UI", Font.BOLD, 16));
+        headerTitle.setFont(C5Fonts.interSemiBold(16));
         headerTitle.setForeground(RetailThemeManager.TEXT);
         headerTitle.setIcon(Icons.get("add", 18));
         header.add(headerTitle, BorderLayout.WEST);
@@ -970,7 +970,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
         gc.gridy = 0; form.add(fieldLabel("Category"), gc);
         gc.gridy = 1;
         JComboBox<String> catCombo = new JComboBox<>(EXPENSE_CATS);
-        catCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        catCombo.setFont(C5Fonts.inter(13));
         catCombo.setPreferredSize(new Dimension(480, 40));
         form.add(catCombo, gc);
 
@@ -1003,7 +1003,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
         dateF.putClientProperty("JTextField.placeholderText", "YYYY-MM-DD");
         JButton todayBtn = RetailThemeManager.secondaryButton("Today");
         todayBtn.setPreferredSize(new Dimension(72, 40));
-        todayBtn.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        todayBtn.setFont(C5Fonts.inter(12));
         todayBtn.addActionListener(ev -> dateF.setText(LocalDate.now().toString()));
         dateRow.add(dateF, BorderLayout.CENTER);
         dateRow.add(todayBtn, BorderLayout.EAST);
@@ -1024,7 +1024,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
         gc.gridy = 11; gc.insets = new Insets(3, 0, 3, 0); gc.weighty = 1;
         gc.fill = GridBagConstraints.BOTH;
         JTextArea notesArea = new JTextArea(3, 0);
-        notesArea.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        notesArea.setFont(C5Fonts.inter(13));
         notesArea.setBackground(RetailThemeManager.getInstance().fieldBg());
         notesArea.setForeground(RetailThemeManager.TEXT);
         notesArea.setCaretColor(RetailThemeManager.TEXT);
@@ -1059,7 +1059,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
 
         JLabel errLbl = new JLabel(" ");
         errLbl.setForeground(RetailThemeManager.DANGER);
-        errLbl.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        errLbl.setFont(C5Fonts.inter(Font.ITALIC, 11));
         errLbl.setBorder(new EmptyBorder(6, 20, 0, 20));
         south.add(errLbl, BorderLayout.NORTH);
 
@@ -1218,7 +1218,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
     }
 
     static void drawLegend(Graphics2D g, int x, int y, Color[] colors, String[] labels) {
-        g.setFont(new Font("Segoe UI", Font.PLAIN, 10));
+        g.setFont(C5Fonts.inter(10));
         int lx = x, ly = y;
         for (int i = 0; i < colors.length; i++) {
             g.setColor(colors[i]);
@@ -1264,14 +1264,14 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
 
     private JLabel boldLabel(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        l.setFont(C5Fonts.interSemiBold(13));
         l.setForeground(RetailThemeManager.TEXT);
         return l;
     }
 
     private JLabel fieldLabel(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        l.setFont(C5Fonts.interSemiBold(12));
         l.setForeground(RetailThemeManager.TEXT_MUTED);
         return l;
     }
@@ -1326,7 +1326,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
             int maxVal = 1;
             for (int[] row : data) for (int v : row) if (v > maxVal) maxVal = v;
 
-            Font small = new Font("Segoe UI", Font.PLAIN, 10);
+            Font small = C5Fonts.inter(10);
             g2.setFont(small);
             FontMetrics fm = g2.getFontMetrics(small);
 
@@ -1387,7 +1387,7 @@ public class AnalyticsPanel extends JPanel implements com.retailpos.ui.Refreshab
             int legendX = leftPad;
             int legendY = getHeight() - botPad - 12;
             int legendW = gridW;
-            g2.setFont(new Font("Segoe UI", Font.PLAIN, 9));
+            g2.setFont(C5Fonts.inter(9));
             g2.setColor(RetailThemeManager.TEXT_MUTED != null
                 ? RetailThemeManager.TEXT_MUTED : Color.GRAY);
             g2.drawString("Low", legendX, legendY + 9);

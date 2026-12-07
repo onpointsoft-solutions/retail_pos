@@ -2,7 +2,9 @@ package com.retailpos.view;
 
 import com.retailpos.service.AuthService;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import java.awt.*;
@@ -16,7 +18,7 @@ public class LoginDialog extends JDialog {
     private JButton loginButton;
 
     public LoginDialog(Frame parent) {
-        super(parent, "BizFlow POS — Sign In", true);
+        super(parent, "C5 Place Home Ground — Sign In", true);
         setSize(860, 540);
         setLocationRelativeTo(parent);
         setResizable(false);
@@ -28,27 +30,35 @@ public class LoginDialog extends JDialog {
         JPanel root = new JPanel(new BorderLayout());
         root.setBackground(RetailThemeManager.SURFACE);
 
-        // Left branding panel
+        // Left branding panel with app icon
         JPanel brand = new JPanel(new GridBagLayout());
         brand.setBackground(RetailThemeManager.NAVY);
         brand.setPreferredSize(new Dimension(300, 0));
         brand.setBorder(new EmptyBorder(52, 36, 52, 36));
         GridBagConstraints bc = new GridBagConstraints();
-        bc.gridx = 0; bc.anchor = GridBagConstraints.NORTHWEST; bc.insets = new Insets(0, 0, 10, 0);
+        bc.gridx = 0; bc.anchor = GridBagConstraints.NORTHWEST; bc.insets = new Insets(0, 0, 16, 0);
 
-        // Drawn cart icon instead of emoji
-        JLabel logo = new JLabel(Icons.get("cart", 56));
-        brand.add(logo, bc);
+        // App icon logo
+        try {
+            ImageIcon icon = new ImageIcon(getClass().getResource("/app-icon.png"));
+            Image scaledIcon = icon.getImage().getScaledInstance(80, 80, Image.SCALE_SMOOTH);
+            JLabel logo = new JLabel(new ImageIcon(scaledIcon));
+            brand.add(logo, bc);
+        } catch (Exception e) {
+            // Fallback to cart icon if app-icon.png not found
+            JLabel logo = new JLabel(Icons.get("cart", 56));
+            brand.add(logo, bc);
+        }
 
         bc.gridy = 1; bc.insets = new Insets(12, 0, 4, 0);
-        JLabel title = new JLabel("BizFlow POS");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        JLabel title = new JLabel("C5 Place Home Ground");
+        title.setFont(C5Fonts.outfitSemiBold(26));
         title.setForeground(Color.WHITE);
         brand.add(title, bc);
 
         bc.gridy = 2; bc.insets = new Insets(0, 0, 32, 0);
         JLabel sub = new JLabel("<html><span style='color:#94a3b8'>Fast, reliable, offline-first</span></html>");
-        sub.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        sub.setFont(C5Fonts.inter(13));
         brand.add(sub, bc);
 
         bc.gridy = 3; bc.insets = new Insets(0, 0, 6, 0);
@@ -56,7 +66,7 @@ public class LoginDialog extends JDialog {
                              "✓  Barcode & QR scanning",  "✓  Secure team access"};
         for (String f : features) {
             JLabel fl = new JLabel(f);
-            fl.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+            fl.setFont(C5Fonts.inter(12));
             fl.setForeground(new Color(148, 163, 184));
             brand.add(fl, bc); bc.gridy++;
         }
@@ -70,13 +80,13 @@ public class LoginDialog extends JDialog {
 
         g.gridy = 0; g.insets = new Insets(0, 0, 4, 0);
         JLabel welcome = new JLabel("Welcome back");
-        welcome.setFont(new Font("Segoe UI", Font.BOLD, 28));
+        welcome.setFont(C5Fonts.outfitBold(28));
         welcome.setForeground(RetailThemeManager.TEXT);
         form.add(welcome, g);
 
         g.gridy = 1; g.insets = new Insets(0, 0, 32, 0);
         JLabel hint = new JLabel("Sign in to start your cashier session");
-        hint.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        hint.setFont(C5Fonts.inter(13));
         hint.setForeground(RetailThemeManager.TEXT_MUTED);
         form.add(hint, g);
 
@@ -95,7 +105,7 @@ public class LoginDialog extends JDialog {
         passwordField = RetailThemeManager.styledPasswordField();
         passwordField.setPreferredSize(new Dimension(250, 44));
         JToggleButton reveal = new JToggleButton("Show");
-        reveal.setFocusable(false); reveal.setFont(new Font("Segoe UI", Font.BOLD, 11));
+        reveal.setFocusable(false); reveal.setFont(C5Fonts.interSemiBold(11));
         char hiddenChar = passwordField.getEchoChar();
         reveal.addActionListener(e -> { passwordField.setEchoChar(reveal.isSelected() ? (char) 0 : hiddenChar); reveal.setText(reveal.isSelected() ? "Hide" : "Show"); });
         JPanel passwordRow = new JPanel(new BorderLayout(8, 0)); passwordRow.setOpaque(false);
@@ -105,7 +115,7 @@ public class LoginDialog extends JDialog {
         g.gridy = 6; g.insets = new Insets(0, 0, 20, 0);
         errorLabel = new JLabel(" ");
         errorLabel.setForeground(RetailThemeManager.DANGER);
-        errorLabel.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        errorLabel.setFont(C5Fonts.inter(12));
         form.add(errorLabel, g);
 
         g.gridy = 7; g.insets = new Insets(0, 0, 0, 0);
@@ -137,7 +147,7 @@ public class LoginDialog extends JDialog {
 
     private JLabel fieldLabel(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        l.setFont(C5Fonts.interSemiBold(13));
         l.setForeground(RetailThemeManager.TEXT);
         return l;
     }

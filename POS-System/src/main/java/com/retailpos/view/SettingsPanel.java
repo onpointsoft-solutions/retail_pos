@@ -10,13 +10,20 @@ import com.retailpos.service.AuthService;
 import com.retailpos.service.PrintService;
 import com.retailpos.service.LicenseService;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.util.AuditLogger;
 import com.retailpos.util.PasswordUtil;
+import com.retailpos.util.DatabaseManager;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 import java.awt.*;
+import java.sql.Connection;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.List;
@@ -35,9 +42,8 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
     private JComboBox<Integer> paperWidthCombo;
     // Tax / loyalty
     private JTextField taxRateF, loyaltyRateF;
-    // Sync fields
-    private JTextField syncUrlF, syncTokenF, syncUserF, syncPassF;
-    private JCheckBox autoSyncCb;
+    // Sync fields removed - standalone operation
+    
     // Backup
     private JTextField backupPathF, backupTimeF;
     // Dark mode
@@ -63,12 +69,14 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
 
     private void buildUI() {
         JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        tabs.setFont(C5Fonts.interSemiBold(13));
         tabs.addTab("Store Info", buildStoreTab());
         tabs.addTab("Receipt",    buildReceiptTab());
         tabs.addTab("Printer",    buildPrinterTab());
         tabs.addTab("Tax & Loyalty", buildTaxTab());
-        tabs.addTab("Sync", buildSyncTab());
+        tabs.addTab("Units of Measure", buildUnitsTab());
+        tabs.addTab("eTIMS / KRA", buildEtimsTab());
+        // Sync tab removed - C5 operates standalone
         tabs.addTab("License", buildLicenseTab());
         tabs.addTab("Backup", buildBackupTab());
         tabs.addTab("Users", buildUsersTab());
@@ -121,7 +129,7 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         content.setLayout(new BoxLayout(content, BoxLayout.Y_AXIS));
         content.setBorder(new EmptyBorder(24, 24, 24, 24));
 
-        JLabel title = RetailThemeManager.headerLabel("BizFlow POS License");
+        JLabel title = RetailThemeManager.headerLabel("C5 Place Home Ground License");
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel description = RetailThemeManager.subLabel(
             "Your free trial lasts 30 days. Paid licenses validate daily and support a seven-day offline grace period."
@@ -133,7 +141,7 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         statusCard.setMaximumSize(new Dimension(Integer.MAX_VALUE, 180));
         statusCard.setAlignmentX(Component.LEFT_ALIGNMENT);
         JLabel status = new JLabel("Checking license…");
-        status.setFont(new Font("Segoe UI", Font.BOLD, 18));
+        status.setFont(C5Fonts.outfitSemiBold(18));
         JLabel plan = new JLabel("Plan: —");
         JLabel expiry = new JLabel("Expiry: —");
         JLabel workstation = new JLabel(
@@ -242,7 +250,7 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         GridBagConstraints g = new GridBagConstraints();
         g.gridx = 0; g.gridy = 11; g.fill = GridBagConstraints.NONE; g.insets = new Insets(8, 0, 4, 0);
         JCheckBox darkCb = new JCheckBox("Enable Dark Mode");
-        darkCb.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        darkCb.setFont(C5Fonts.inter(13));
         darkCb.setSelected(settings.isDarkMode());
         darkCb.addActionListener(e -> {
             settings.setDarkMode(darkCb.isSelected());
@@ -280,7 +288,7 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         List<String> printers = PrintService.getInstance().getAvailablePrinters();
         printers.add(0, "(Default printer)");
         printerCombo = new JComboBox<>(printers.toArray(new String[0]));
-        printerCombo.setFont(new Font("Segoe UI", Font.PLAIN, 13));
+        printerCombo.setFont(C5Fonts.inter(13));
         if (settings.getPrinterName() != null && !settings.getPrinterName().isBlank())
             printerCombo.setSelectedItem(settings.getPrinterName());
         p.add(printerCombo, g);
@@ -311,66 +319,396 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         return wrap(p);
     }
 
-    private JPanel buildSyncTab() {
-        JPanel p = formPanel();
-        syncUrlF   = row(p, 0, "Sync API URL");
-        syncUserF  = row(p, 2, "API Username (for login)");
-        syncPassF  = row(p, 4, "API Password");
-        syncTokenF = row(p, 6, "API Token (auto-filled after first sync)");
-        syncUrlF.setText(settings.getSyncApiUrl());
-        syncUserF.setText(settings.getSyncApiUsername() != null ? settings.getSyncApiUsername() : "");
-        syncPassF.setText(settings.getSyncApiPassword() != null ? settings.getSyncApiPassword() : "");
-        syncTokenF.setText(settings.getSyncApiToken());
-        GridBagConstraints hintG = baseGbc(8);
-        JLabel syncHint = new JLabel("<html>For many computers, every workstation must use the same backend URL with the server IP, not localhost. Example: http://192.168.1.20/retail-pos-api/api/</html>");
-        syncHint.setFont(new Font("Segoe UI", Font.PLAIN, 12));
-        syncHint.setForeground(RetailThemeManager.TEXT_MUTED);
-        p.add(syncHint, hintG);
-        GridBagConstraints g = baseGbc(9);
-        autoSyncCb = new JCheckBox("Enable automatic synchronisation");
-        autoSyncCb.setFont(new Font("Segoe UI", Font.PLAIN, 13));
-        autoSyncCb.setSelected(settings.isAutoSync());
-        p.add(autoSyncCb, g);
-        // Manual sync trigger button
-        g.gridy = 10; g.insets = new Insets(12, 0, 4, 0);
-        JPanel syncActions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
-        syncActions.setOpaque(false);
-        JButton testConnection = RetailThemeManager.secondaryButton("Test Backend", "online");
-        JButton syncNow = RetailThemeManager.secondaryButton("Sync Now", "sync");
-        testConnection.addActionListener(e -> testSyncConnection(testConnection));
-        syncNow.addActionListener(e -> {
-            syncNow.setEnabled(false); syncNow.setText("Syncing…");
-            com.retailpos.sync.SyncService.getInstance().triggerSync();
-            javax.swing.Timer t = new javax.swing.Timer(3000, ev -> {
-                syncNow.setEnabled(true); syncNow.setText("Sync Now");
-            });
-            t.setRepeats(false); t.start();
+    // ── Units of Measure tab ────────────────────────────────────────────────
+    private DefaultTableModel unitsModel;
+    private JTable unitsTable;
+
+    private JPanel buildUnitsTab() {
+        JPanel panel = new JPanel(new BorderLayout(8, 8));
+        panel.setBackground(RetailThemeManager.SURFACE);
+        panel.setBorder(new EmptyBorder(16, 16, 16, 16));
+
+        // Info label
+        JLabel info = new JLabel("Units of measure appear in the product form when adding or editing products.");
+        info.setFont(C5Fonts.inter(12));
+        info.setForeground(RetailThemeManager.TEXT_MUTED);
+        info.setBorder(new EmptyBorder(0, 0, 8, 0));
+        panel.add(info, BorderLayout.NORTH);
+
+        // Table
+        unitsModel = new DefaultTableModel(new String[]{"Unit Name", "Abbreviation"}, 0) {
+            @Override public boolean isCellEditable(int row, int col) { return true; }
+        };
+        unitsTable = RetailThemeManager.styledTable(unitsModel);
+        unitsTable.setRowHeight(28);
+        unitsTable.getColumnModel().getColumn(0).setPreferredWidth(200);
+        unitsTable.getColumnModel().getColumn(1).setPreferredWidth(120);
+
+        // Seed with default units if empty
+        loadUnitsIntoTable();
+
+        JScrollPane scroll = RetailThemeManager.scroll(unitsTable);
+        scroll.setBorder(BorderFactory.createLineBorder(RetailThemeManager.BORDER, 1, true));
+        panel.add(scroll, BorderLayout.CENTER);
+
+        // Action buttons
+        JPanel actions = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        actions.setOpaque(false);
+        actions.setBorder(new EmptyBorder(8, 0, 0, 0));
+
+        JButton addBtn = RetailThemeManager.primaryButton("Add Unit", "add");
+        addBtn.addActionListener(e -> {
+            // Stop any active cell edit first
+            if (unitsTable.isEditing()) unitsTable.getCellEditor().stopCellEditing();
+            // Show a dialog with fields for unit name and abbreviation
+            JTextField nameField = RetailThemeManager.styledField();
+            JTextField abbrField = RetailThemeManager.styledField();
+            nameField.setPreferredSize(new Dimension(300, 36));
+            abbrField.setPreferredSize(new Dimension(300, 36));
+            JPanel form = new JPanel(new GridLayout(0, 1, 4, 4));
+            form.add(new JLabel("Unit Name *")); form.add(nameField);
+            form.add(new JLabel("Abbreviation *")); form.add(abbrField);
+            int result = JOptionPane.showConfirmDialog(this, form, "Add Unit of Measure",
+                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
+            if (result != JOptionPane.OK_OPTION) return;
+            String name = nameField.getText().trim();
+            String abbr = abbrField.getText().trim();
+            if (name.isEmpty()) { JOptionPane.showMessageDialog(this, "Unit name is required."); return; }
+            if (abbr.isEmpty()) { JOptionPane.showMessageDialog(this, "Abbreviation is required."); return; }
+            unitsModel.addRow(new Object[]{name, abbr});
+            // Scroll to the new row
+            int newRow = unitsModel.getRowCount() - 1;
+            unitsTable.scrollRectToVisible(unitsTable.getCellRect(newRow, 0, true));
+            unitsTable.setRowSelectionInterval(newRow, newRow);
         });
-        syncActions.add(testConnection);
-        syncActions.add(syncNow);
-        p.add(syncActions, g);
-        return wrap(p);
+
+        JButton removeBtn = RetailThemeManager.dangerButton("Remove Selected", "delete");
+        removeBtn.addActionListener(e -> {
+            int row = unitsTable.getSelectedRow();
+            if (row < 0) { JOptionPane.showMessageDialog(this, "Select a row to remove."); return; }
+            unitsModel.removeRow(row);
+        });
+
+        JButton resetBtn = RetailThemeManager.secondaryButton("Reset to Defaults", "refresh");
+        resetBtn.addActionListener(e -> {
+            if (JOptionPane.showConfirmDialog(this, "Reset units to defaults? This will discard your changes.",
+                    "Confirm", JOptionPane.YES_NO_OPTION) != JOptionPane.YES_OPTION) return;
+            unitsModel.setRowCount(0);
+            for (String[] u : DEFAULT_UNITS) unitsModel.addRow(u);
+        });
+
+        actions.add(addBtn);
+        actions.add(removeBtn);
+        actions.add(resetBtn);
+        panel.add(actions, BorderLayout.SOUTH);
+
+        return panel;
     }
 
-    private void testSyncConnection(JButton button) {
-        String url = syncUrlF.getText().trim();
-        button.setEnabled(false);
-        button.setText("Testing...");
-        new SwingWorker<String, Void>() {
-            @Override protected String doInBackground() {
-                return com.retailpos.sync.SyncService.getInstance().testConnection(url);
+    private static final String[][] DEFAULT_UNITS = {
+        {"pieces", "pcs"}, {"kilograms", "kg"}, {"grams", "g"},
+        {"litres", "l"}, {"millilitres", "ml"}, {"metres", "m"},
+        {"centimetres", "cm"}, {"boxes", "box"}, {"dozens", "dozen"},
+        {"pairs", "pair"}, {"bars", "bar"}, {"packs", "pack"},
+        {"rolls", "roll"}, {"bottles", "btl"}, {"cans", "can"},
+        {"sacks", "sack"}, {"crates", "crate"}, {"bags", "bag"},
+    };
+
+    private void loadUnitsIntoTable() {
+        unitsModel.setRowCount(0);
+        // Try to load from app_settings; fall back to defaults
+        String saved = null;
+        try (Connection c = DatabaseManager.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                 "SELECT value FROM app_settings WHERE key='units_of_measure' LIMIT 1")) {
+            ResultSet rs = ps.executeQuery();
+            if (rs.next()) saved = rs.getString(1);
+        } catch (Exception ignored) {}
+
+        if (saved != null && !saved.isBlank()) {
+            try {
+                String[] pairs = saved.split(";");
+                for (String pair : pairs) {
+                    String[] parts = pair.split("\\|", 2);
+                    if (parts.length == 2) unitsModel.addRow(new Object[]{parts[0], parts[1]});
+                }
+            } catch (Exception ignored) {}
+        }
+        if (unitsModel.getRowCount() == 0) {
+            for (String[] u : DEFAULT_UNITS) unitsModel.addRow(u);
+        }
+    }
+
+    private void saveUnitsFromTable() {
+        // Commit any in-progress cell edit before reading the model
+        if (unitsTable != null && unitsTable.isEditing()) unitsTable.getCellEditor().stopCellEditing();
+        StringBuilder sb = new StringBuilder();
+        for (int i = 0; i < unitsModel.getRowCount(); i++) {
+            String name = String.valueOf(unitsModel.getValueAt(i, 0)).trim();
+            String abbr = String.valueOf(unitsModel.getValueAt(i, 1)).trim();
+            if (name.isEmpty()) continue;
+            if (sb.length() > 0) sb.append(";");
+            sb.append(name).append("|").append(abbr);
+        }
+        try (Connection c = DatabaseManager.getConnection();
+             PreparedStatement ps = c.prepareStatement(
+                 "INSERT OR REPLACE INTO app_settings(key, value) VALUES('units_of_measure', ?)")) {
+            ps.setString(1, sb.toString());
+            ps.executeUpdate();
+        } catch (Exception ignored) {}
+    }
+
+    // ── eTIMS / KRA tab ─────────────────────────────────────────────────────
+    private JCheckBox etimsEnabledCb;
+    private JTextField kraPinEtimsF;
+    private JLabel etimsStatusIcon, etimsStatusText, etimsStatusLabel;
+    private JLabel etimsSubmittedCount, etimsPendingCount, etimsFailedCount;
+
+    private JPanel buildEtimsTab() {
+        JPanel p = new JPanel();
+        p.setLayout(new BoxLayout(p, BoxLayout.Y_AXIS));
+        p.setBackground(RetailThemeManager.SURFACE);
+        p.setBorder(new EmptyBorder(16, 16, 16, 16));
+
+        // ── Header card with icon ────────────────────────────────────────────
+        JPanel headerCard = cardPanel();
+        headerCard.setLayout(new BorderLayout(12, 0));
+        headerCard.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(RetailThemeManager.BORDER, 1, true),
+            new EmptyBorder(16, 18, 16, 18)));
+
+        JPanel headerLeft = new JPanel();
+        headerLeft.setLayout(new BoxLayout(headerLeft, BoxLayout.Y_AXIS));
+        headerLeft.setOpaque(false);
+        JLabel hTitle = new JLabel("KRA eTIMS Integration");
+        hTitle.setFont(C5Fonts.interSemiBold(16));
+        hTitle.setForeground(RetailThemeManager.TEXT);
+        hTitle.setAlignmentX(Component.LEFT_ALIGNMENT);
+        JLabel hSub = new JLabel("Electronic Tax Invoice Management System");
+        hSub.setFont(C5Fonts.inter(12));
+        hSub.setForeground(RetailThemeManager.TEXT_MUTED);
+        hSub.setAlignmentX(Component.LEFT_ALIGNMENT);
+        headerLeft.add(hTitle);
+        headerLeft.add(Box.createVerticalStrut(2));
+        headerLeft.add(hSub);
+        headerCard.add(headerLeft, BorderLayout.CENTER);
+
+        // Shield icon on the right
+        JPanel iconPanel = new JPanel(new BorderLayout());
+        iconPanel.setOpaque(false);
+        JLabel shieldIcon = new JLabel(Icons.get("reports", 36));
+        shieldIcon.setHorizontalAlignment(SwingConstants.CENTER);
+        iconPanel.add(shieldIcon, BorderLayout.CENTER);
+        iconPanel.setPreferredSize(new Dimension(48, 48));
+        headerCard.add(iconPanel, BorderLayout.EAST);
+
+        p.add(headerCard);
+        p.add(Box.createVerticalStrut(12));
+
+        // ── Enable toggle card ───────────────────────────────────────────────
+        JPanel toggleCard = cardPanel();
+        toggleCard.setLayout(new BorderLayout(8, 4));
+        toggleCard.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(RetailThemeManager.BORDER, 1, true),
+            new EmptyBorder(14, 16, 14, 16)));
+        etimsEnabledCb = new JCheckBox("  Enable eTIMS electronic invoicing");
+        etimsEnabledCb.setSelected(settings.isEtimsEnabled());
+        etimsEnabledCb.setFont(C5Fonts.interSemiBold(13));
+        etimsEnabledCb.setBackground(RetailThemeManager.CARD_BG);
+        etimsEnabledCb.setIconTextGap(8);
+        JLabel toggleHint = new JLabel("  When enabled, completed sales are submitted to KRA automatically.");
+        toggleHint.setFont(C5Fonts.inter(11));
+        toggleHint.setForeground(RetailThemeManager.TEXT_MUTED);
+        JPanel toggleInner = new JPanel();
+        toggleInner.setLayout(new BoxLayout(toggleInner, BoxLayout.Y_AXIS));
+        toggleInner.setOpaque(false);
+        toggleInner.add(etimsEnabledCb);
+        toggleInner.add(Box.createVerticalStrut(4));
+        toggleInner.add(toggleHint);
+        toggleCard.add(toggleInner, BorderLayout.CENTER);
+        p.add(toggleCard);
+        p.add(Box.createVerticalStrut(12));
+
+        // ── Status card ──────────────────────────────────────────────────────
+        JPanel statusCard = cardPanel();
+        statusCard.setLayout(new BorderLayout(10, 8));
+        statusCard.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(RetailThemeManager.BORDER, 1, true),
+            new EmptyBorder(14, 16, 14, 16)));
+
+        JLabel statusTitle = new JLabel("Connection Status");
+        statusTitle.setFont(C5Fonts.interSemiBold(13));
+        statusTitle.setForeground(RetailThemeManager.TEXT);
+        statusCard.add(statusTitle, BorderLayout.NORTH);
+
+        // Status indicator row
+        JPanel statusRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        statusRow.setOpaque(false);
+        etimsStatusIcon = new JLabel("●");
+        etimsStatusIcon.setFont(C5Fonts.interSemiBold(16));
+        etimsStatusText = new JLabel("Checking…");
+        etimsStatusText.setFont(C5Fonts.interSemiBold(13));
+        etimsStatusLabel = new JLabel("");
+        etimsStatusLabel.setFont(C5Fonts.inter(11));
+        etimsStatusLabel.setForeground(RetailThemeManager.TEXT_MUTED);
+        statusRow.add(etimsStatusIcon);
+        statusRow.add(etimsStatusText);
+        statusRow.add(Box.createHorizontalStrut(8));
+        statusRow.add(etimsStatusLabel);
+        statusCard.add(statusRow, BorderLayout.CENTER);
+
+        // Stats row
+        JPanel statsRow = new JPanel(new GridLayout(3, 1, 0, 4));
+        statsRow.setOpaque(false);
+        etimsSubmittedCount = new JLabel("  Submitted: —");
+        etimsPendingCount   = new JLabel("  Pending: —");
+        etimsFailedCount     = new JLabel("  Failed: —");
+        for (JLabel l : new JLabel[]{etimsSubmittedCount, etimsPendingCount, etimsFailedCount}) {
+            l.setFont(C5Fonts.inter(12));
+            l.setForeground(RetailThemeManager.TEXT_MUTED);
+        }
+        statsRow.add(etimsSubmittedCount);
+        statsRow.add(etimsPendingCount);
+        statsRow.add(etimsFailedCount);
+
+        JPanel statusBottom = new JPanel(new BorderLayout(8, 0));
+        statusBottom.setOpaque(false);
+        statusBottom.add(statsRow, BorderLayout.CENTER);
+
+        JButton refreshBtn = RetailThemeManager.secondaryButton("Refresh", "refresh");
+        refreshBtn.addActionListener(e -> refreshEtimsStatus());
+        statusBottom.add(refreshBtn, BorderLayout.EAST);
+        statusCard.add(statusBottom, BorderLayout.SOUTH);
+
+        p.add(statusCard);
+        p.add(Box.createVerticalStrut(12));
+
+        // ── KRA PIN card ─────────────────────────────────────────────────────
+        JPanel pinCard = cardPanel();
+        pinCard.setLayout(new BorderLayout(8, 8));
+        pinCard.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(RetailThemeManager.BORDER, 1, true),
+            new EmptyBorder(14, 16, 14, 16)));
+        JLabel pinTitle = new JLabel("KRA PIN");
+        pinTitle.setFont(C5Fonts.interSemiBold(13));
+        pinTitle.setForeground(RetailThemeManager.TEXT);
+        pinCard.add(pinTitle, BorderLayout.NORTH);
+        JPanel pinRow = new JPanel(new FlowLayout(FlowLayout.LEFT, 8, 0));
+        pinRow.setOpaque(false);
+        kraPinEtimsF = RetailThemeManager.styledField();
+        kraPinEtimsF.setText(settings.getKraPin());
+        kraPinEtimsF.setColumns(22);
+        kraPinEtimsF.setPreferredSize(new Dimension(260, 36));
+        pinRow.add(kraPinEtimsF);
+        JLabel pinHint = new JLabel("  This PIN appears on your receipts and is used for eTIMS invoicing.");
+        pinHint.setFont(C5Fonts.inter(11));
+        pinHint.setForeground(RetailThemeManager.TEXT_MUTED);
+        pinRow.add(pinHint);
+        pinCard.add(pinRow, BorderLayout.CENTER);
+        p.add(pinCard);
+        p.add(Box.createVerticalStrut(12));
+
+        // ── How it works card ────────────────────────────────────────────────
+        JPanel howCard = cardPanel();
+        howCard.setLayout(new BorderLayout(8, 6));
+        howCard.setBorder(BorderFactory.createCompoundBorder(
+            BorderFactory.createLineBorder(RetailThemeManager.BORDER, 1, true),
+            new EmptyBorder(14, 16, 14, 16)));
+        JLabel howTitle = new JLabel("How it works");
+        howTitle.setFont(C5Fonts.interSemiBold(13));
+        howTitle.setForeground(RetailThemeManager.TEXT);
+        howCard.add(howTitle, BorderLayout.NORTH);
+        String[] steps = {
+            "1.  Your business must be onboarded to eTIMS through KRA (iTax or KRA office)",
+            "2.  The Super Admin enters your KRA credentials and initializes your device",
+            "3.  Each completed sale is automatically submitted to KRA",
+            "4.  The KRA invoice number appears on your receipt once submitted"
+        };
+        JPanel stepsPanel = new JPanel();
+        stepsPanel.setLayout(new BoxLayout(stepsPanel, BoxLayout.Y_AXIS));
+        stepsPanel.setOpaque(false);
+        for (String step : steps) {
+            JLabel sl = new JLabel(step);
+            sl.setFont(C5Fonts.inter(12));
+            sl.setForeground(RetailThemeManager.TEXT_MUTED);
+            sl.setBorder(new EmptyBorder(2, 0, 2, 0));
+            stepsPanel.add(sl);
+        }
+        howCard.add(stepsPanel, BorderLayout.CENTER);
+        p.add(howCard);
+
+        p.add(Box.createVerticalGlue());
+
+        // Load live status now
+        refreshEtimsStatus();
+        return p;
+    }
+
+    private JPanel cardPanel() {
+        JPanel c = new JPanel();
+        c.setBackground(RetailThemeManager.CARD_BG);
+        return c;
+    }
+
+    private void refreshEtimsStatus() {
+        try (Connection c = DatabaseManager.getConnection()) {
+            // Count eTIMS submission statuses from local sales
+            int submitted = 0, pending = 0, failed = 0;
+            try (PreparedStatement ps = c.prepareStatement(
+                    "SELECT etims_status, COUNT(*) AS cnt FROM sales " +
+                    "WHERE status='COMPLETED' AND etims_status IS NOT NULL " +
+                    "GROUP BY etims_status")) {
+                ResultSet rs = ps.executeQuery();
+                while (rs.next()) {
+                    String st = rs.getString("etims_status");
+                    int cnt = rs.getInt("cnt");
+                    if ("SUBMITTED".equals(st)) submitted = cnt;
+                    else if ("PENDING".equals(st)) pending = cnt;
+                    else if ("FAILED".equals(st)) failed = cnt;
+                }
+            } catch (SQLException ignored) {
+                // etims_status column may not exist on very old installs
             }
 
-            @Override protected void done() {
-                button.setEnabled(true);
-                button.setText("Test Backend");
-                try {
-                    JOptionPane.showMessageDialog(SettingsPanel.this, get(), "Backend Test", JOptionPane.INFORMATION_MESSAGE);
-                } catch (Exception exception) {
-                    JOptionPane.showMessageDialog(SettingsPanel.this, "Backend test failed: " + exception.getMessage(), "Backend Test", JOptionPane.ERROR_MESSAGE);
-                }
+            etimsSubmittedCount.setText("  Submitted: " + submitted);
+            etimsSubmittedCount.setForeground(submitted > 0 ? RetailThemeManager.ACCENT : RetailThemeManager.TEXT_MUTED);
+            etimsPendingCount.setText("  Pending: " + pending);
+            etimsPendingCount.setForeground(pending > 0 ? RetailThemeManager.WARNING : RetailThemeManager.TEXT_MUTED);
+            etimsFailedCount.setText("  Failed: " + failed);
+            etimsFailedCount.setForeground(failed > 0 ? RetailThemeManager.DANGER : RetailThemeManager.TEXT_MUTED);
+
+            // Overall status
+            boolean enabled = settings.isEtimsEnabled();
+            boolean hasPin = settings.getKraPin() != null && !settings.getKraPin().isBlank();
+            if (!enabled) {
+                etimsStatusIcon.setForeground(RetailThemeManager.TEXT_MUTED);
+                etimsStatusText.setText("Disabled");
+                etimsStatusLabel.setText("Enable eTIMS above to start submitting invoices to KRA");
+            } else if (!hasPin) {
+                etimsStatusIcon.setForeground(RetailThemeManager.WARNING);
+                etimsStatusText.setText("KRA PIN required");
+                etimsStatusLabel.setText("Enter your KRA PIN in the field below and click Save Settings");
+            } else if (failed > 0) {
+                etimsStatusIcon.setForeground(RetailThemeManager.DANGER);
+                etimsStatusText.setText("Action needed");
+                etimsStatusLabel.setText(failed + " invoice(s) failed to submit. They will retry later.");
+            } else if (submitted > 0) {
+                etimsStatusIcon.setForeground(RetailThemeManager.ACCENT);
+                etimsStatusText.setText("Active — submitting");
+                etimsStatusLabel.setText(submitted + " invoice(s) submitted to KRA successfully");
+            } else if (pending > 0) {
+                etimsStatusIcon.setForeground(RetailThemeManager.WARNING);
+                etimsStatusText.setText("Pending submission");
+                etimsStatusLabel.setText(pending + " invoice(s) waiting for sync to submit to KRA");
+            } else {
+                etimsStatusIcon.setForeground(RetailThemeManager.ACCENT);
+                etimsStatusText.setText("Ready");
+                etimsStatusLabel.setText("Configured. Invoices will submit after your first sale syncs.");
             }
-        }.execute();
+        } catch (Exception ignored) {
+            etimsStatusIcon.setForeground(RetailThemeManager.TEXT_MUTED);
+            etimsStatusText.setText("Status unavailable");
+        }
     }
 
     private JPanel buildBackupTab() {
@@ -520,13 +858,14 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
         settings.setPaperWidth((Integer) paperWidthCombo.getSelectedItem());
         try { settings.setTaxRate(Double.parseDouble(taxRateF.getText().trim())); } catch (Exception ignored) {}
         try { settings.setLoyaltyEarningRate(Double.parseDouble(loyaltyRateF.getText().trim())); } catch (Exception ignored) {}
-        settings.setSyncApiUrl(syncUrlF.getText().trim());
-        settings.setSyncApiUsername(syncUserF.getText().trim());
-        settings.setSyncApiPassword(syncPassF.getText().trim());
-        settings.setSyncApiToken(syncTokenF.getText().trim());
-        settings.setAutoSync(autoSyncCb.isSelected());
+        // Sync settings removed - standalone operation
         settings.setBackupPath(backupPathF.getText().trim());
         settings.setBackupTime(backupTimeF.getText().trim());
+        // eTIMS settings
+        if (etimsEnabledCb != null) settings.setEtimsEnabled(etimsEnabledCb.isSelected());
+        if (kraPinEtimsF != null) settings.setKraPin(kraPinEtimsF.getText().trim());
+        // Units of measure
+        if (unitsModel != null) saveUnitsFromTable();
         // Receipt customiser fields
         if (receiptCustomizerPanel != null) receiptCustomizerPanel.applyToSettings(settings);
 
@@ -569,7 +908,7 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
 
     private void importTransactions() {
         JFileChooser chooser = new JFileChooser();
-        chooser.setDialogTitle("Select BizFlow POS backup database");
+        chooser.setDialogTitle("Select C5 Place Home Ground backup database");
         chooser.setFileFilter(new javax.swing.filechooser.FileNameExtensionFilter("SQLite database", "db", "sqlite", "sqlite3"));
         if (chooser.showOpenDialog(this) != JFileChooser.APPROVE_OPTION) return;
         int confirmation = JOptionPane.showConfirmDialog(this,
@@ -631,7 +970,7 @@ public class SettingsPanel extends JPanel implements com.retailpos.ui.Refreshabl
 
     private JLabel boldLabel(String text) {
         JLabel l = new JLabel(text);
-        l.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        l.setFont(C5Fonts.interSemiBold(12));
         return l;
     }
 }

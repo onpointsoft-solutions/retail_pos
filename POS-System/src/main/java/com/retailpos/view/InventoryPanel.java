@@ -8,7 +8,9 @@ import com.retailpos.service.InventoryService;
 import com.retailpos.service.ProductService;
 import com.retailpos.service.ReportService;
 import com.retailpos.ui.Icons;
+import com.retailpos.ui.C5Fonts;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -52,7 +54,7 @@ public class InventoryPanel extends JPanel implements com.retailpos.ui.Refreshab
         add(toolbar, BorderLayout.NORTH);
 
         JTabbedPane tabs = new JTabbedPane();
-        tabs.setFont(new Font("Segoe UI", Font.BOLD, 13));
+        tabs.setFont(C5Fonts.interSemiBold(13));
 
         // Recent movements
         String[] movCols = {"Date", "Product", "Type", "Quantity", "Reason", "Batch#", "User"};
@@ -78,7 +80,7 @@ public class InventoryPanel extends JPanel implements com.retailpos.ui.Refreshab
         JSpinner thresholdSpinner = new JSpinner(deadStockThresholdModel);
         thresholdSpinner.setPreferredSize(new Dimension(70, 32));
         JLabel threshLbl = new JLabel("Days since last sale:");
-        threshLbl.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        threshLbl.setFont(C5Fonts.inter(12));
 
         JButton findDeadBtn      = RetailThemeManager.primaryButton("Find Dead Stock", "inventory");
         JButton applyPricesBtn   = RetailThemeManager.secondaryButton("Apply Suggested Prices");
@@ -117,7 +119,7 @@ public class InventoryPanel extends JPanel implements com.retailpos.ui.Refreshab
 
         JLabel dsHint = new JLabel(
             "  Red rows = over 90 days idle. Suggested price = cost + 5% to recover holding cost.");
-        dsHint.setFont(new Font("Segoe UI", Font.ITALIC, 11));
+        dsHint.setFont(C5Fonts.inter(Font.ITALIC, 11));
         dsHint.setForeground(RetailThemeManager.TEXT_MUTED);
         deadStockPanel.add(dsHint, BorderLayout.SOUTH);
 

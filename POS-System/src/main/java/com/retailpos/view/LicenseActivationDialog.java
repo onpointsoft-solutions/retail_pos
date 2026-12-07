@@ -5,6 +5,7 @@ import com.retailpos.service.LicenseService.LicenseSnapshot;
 import com.retailpos.model.AppSettings;
 import com.retailpos.repository.SettingsRepository;
 import com.retailpos.ui.RetailThemeManager;
+import com.retailpos.ui.C5Fonts;
 import java.awt.*;
 import java.net.URI;
 import javax.swing.*;
@@ -23,7 +24,7 @@ public class LicenseActivationDialog extends JDialog {
     private boolean activated;
 
     public LicenseActivationDialog(Window parent, LicenseSnapshot snapshot, boolean allowClose) {
-        super(parent, "Activate BizFlow POS", ModalityType.APPLICATION_MODAL);
+        super(parent, "Activate C5 Place Home Ground", ModalityType.APPLICATION_MODAL);
         setDefaultCloseOperation(allowClose ? DISPOSE_ON_CLOSE : DO_NOTHING_ON_CLOSE);
         setSize(840, 680);
         setMinimumSize(new Dimension(760, 620));
@@ -44,19 +45,19 @@ public class LicenseActivationDialog extends JDialog {
         heading.setOpaque(false);
         heading.setLayout(new BoxLayout(heading, BoxLayout.Y_AXIS));
         JLabel eyebrow = new JLabel(snapshot.isAllowed() ? "LICENSE MANAGEMENT" : "ACTIVATION REQUIRED");
-        eyebrow.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        eyebrow.setFont(C5Fonts.interSemiBold(12));
         eyebrow.setForeground(snapshot.isAllowed()
             ? RetailThemeManager.PRIMARY : RetailThemeManager.DANGER);
         JLabel title = new JLabel(snapshot.isAllowed()
-            ? "Manage your BizFlow POS license"
+            ? "Manage your C5 Place Home Ground license"
             : "Your free trial or license has expired");
-        title.setFont(new Font("Segoe UI", Font.BOLD, 26));
+        title.setFont(C5Fonts.outfitSemiBold(26));
         title.setForeground(RetailThemeManager.TEXT);
         JLabel description = new JLabel(
             "<html><div style='width:680px'>" + escape(snapshot.getMessage())
                 + " Choose a package and enter the activation key issued to your shop.</div></html>"
         );
-        description.setFont(new Font("Segoe UI", Font.PLAIN, 14));
+        description.setFont(C5Fonts.inter(14));
         description.setForeground(RetailThemeManager.TEXT_MUTED);
         heading.add(eyebrow);
         heading.add(Box.createVerticalStrut(6));
@@ -91,7 +92,7 @@ public class LicenseActivationDialog extends JDialog {
             close.addActionListener(event -> dispose());
             right.add(close);
         } else {
-            JButton exit = RetailThemeManager.secondaryButton("Exit BizFlow POS");
+            JButton exit = RetailThemeManager.secondaryButton("Exit C5 Place Home Ground");
             exit.addActionListener(event -> dispose());
             right.add(exit);
         }
@@ -136,23 +137,23 @@ public class LicenseActivationDialog extends JDialog {
         ));
         if (popular) {
             JLabel badge = new JLabel("MOST POPULAR");
-            badge.setFont(new Font("Segoe UI", Font.BOLD, 10));
+            badge.setFont(C5Fonts.interSemiBold(10));
             badge.setForeground(RetailThemeManager.PRIMARY);
             badge.setAlignmentX(Component.LEFT_ALIGNMENT);
             card.add(badge);
             card.add(Box.createVerticalStrut(6));
         }
         JLabel nameLabel = new JLabel(name);
-        nameLabel.setFont(new Font("Segoe UI", Font.BOLD, 15));
+        nameLabel.setFont(C5Fonts.interSemiBold(15));
         nameLabel.setForeground(RetailThemeManager.TEXT);
         JLabel priceLabel = new JLabel(price);
-        priceLabel.setFont(new Font("Segoe UI", Font.BOLD, 22));
+        priceLabel.setFont(C5Fonts.outfitSemiBold(22));
         priceLabel.setForeground(RetailThemeManager.PRIMARY);
         JLabel periodLabel = new JLabel("per " + period + " · " + devices);
-        periodLabel.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        periodLabel.setFont(C5Fonts.inter(11));
         periodLabel.setForeground(RetailThemeManager.TEXT_MUTED);
         JLabel details = new JLabel("<html><div style='width:180px'>" + description + "</div></html>");
-        details.setFont(new Font("Segoe UI", Font.PLAIN, 12));
+        details.setFont(C5Fonts.inter(12));
         details.setForeground(RetailThemeManager.TEXT_MUTED);
         card.add(nameLabel);
         card.add(Box.createVerticalStrut(8));
@@ -193,7 +194,7 @@ public class LicenseActivationDialog extends JDialog {
         JLabel machine = new JLabel(
             "Workstation ID: " + licenseService.getMachineId().substring(0, 16).toUpperCase() + "…"
         );
-        machine.setFont(new Font("Segoe UI", Font.PLAIN, 11));
+        machine.setFont(C5Fonts.inter(11));
         machine.setForeground(RetailThemeManager.TEXT_MUTED);
         constraints.gridy = 5;
         form.add(label("Sync username (shared business account)"), constraints);
@@ -210,7 +211,7 @@ public class LicenseActivationDialog extends JDialog {
         constraints.gridy = 9;
         form.add(machine, constraints);
 
-        statusLabel.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        statusLabel.setFont(C5Fonts.interSemiBold(12));
         constraints.gridy = 10;
         form.add(statusLabel, constraints);
         return form;
@@ -218,7 +219,7 @@ public class LicenseActivationDialog extends JDialog {
 
     private JLabel label(String text) {
         JLabel label = new JLabel(text);
-        label.setFont(new Font("Segoe UI", Font.BOLD, 12));
+        label.setFont(C5Fonts.interSemiBold(12));
         label.setForeground(RetailThemeManager.TEXT);
         return label;
     }
@@ -256,7 +257,7 @@ public class LicenseActivationDialog extends JDialog {
                     statusLabel.setForeground(RetailThemeManager.ACCENT);
                     JOptionPane.showMessageDialog(
                         LicenseActivationDialog.this,
-                        "BizFlow POS is activated successfully on this workstation.",
+                        "C5 Place Home Ground is activated successfully on this workstation.",
                         "Activation Complete",
                         JOptionPane.INFORMATION_MESSAGE
                     );

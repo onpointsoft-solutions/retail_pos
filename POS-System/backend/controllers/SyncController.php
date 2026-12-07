@@ -5,6 +5,7 @@ require_once __DIR__ . '/../config/database.php';
 require_once __DIR__ . '/../helpers/Response.php';
 require_once __DIR__ . '/../helpers/Validator.php';
 require_once __DIR__ . '/../helpers/TenantManager.php';
+require_once __DIR__ . '/../services/EtimsService.php';
 
 class SyncController
 {
@@ -166,6 +167,15 @@ class SyncController
         $successCount = $bulkResult['inserted'] + $bulkResult['updated'];
         $acceptedIds = $bulkResult['accepted_ids'];
         $conflicts = $bulkResult['conflicts'];
+
+        // ── eTIMS: submit invoices / register products after upload ──────────
+        if (!empty($acceptedIds)) {
+            if ($entityType === 'sales') {
+                $this->triggerEtimsForSales($acceptedIds, $businessId);
+            } elseif ($entityType === 'products') {
+                $this->triggerEtimsProductRegistration($acceptedIds, $businessId);
+            }
+        }
 
         Response::json([
             'success'   => $successCount,
@@ -748,6 +758,138 @@ class SyncController
             'conflicts' => $conflicts,
         ];
     }
+
+    // ── eTIMS: fire-and-forget invoice submission after sale upload ───────────
+
+    /**
+     * For each accepted sale ID, check whether the sale is COMPLETED with
+     * etims_status = PENDING and the business has initialized credentials,
+     * then submit to KRA. Runs synchronously but errors are non-fatal so the
+     * sync response always succeeds regardless of KRA availability.
+     */
+    private function triggerEtimsForSales(array $saleIds, string $businessId): void
+    {
+        // Check whether this business has initialized eTIMS credentials
+        $credStmt = $this->db->prepare(
+            "SELECT 1 FROM etims_credentials
+             WHERE business_id = ? AND initialized = 1 LIMIT 1"
+        );
+        $credStmt->execute([$businessId]);
+        if (!$credStmt->fetchColumn()) return; // eTIMS not configured — skip silently
+
+        try {
+            $etims = new EtimsService($this->db, $businessId);
+        } catch (RuntimeException $e) {
+            error_log("[eTIMS] Cannot load credentials for {$businessId}: " . $e->getMessage());
+            return;
+        }
+
+        $ph    = implode(',', array_fill(0, count($saleIds), '?'));
+        $stmt  = $this->db->prepare(
+            "SELECT * FROM sales
+             WHERE id IN ({$ph})
+               AND business_id = ?
+               AND status = 'COMPLETED'
+               AND (etims_status = 'PENDING' OR etims_status IS NULL)"
+        );
+        $stmt->execute(array_merge($saleIds, [$businessId]));
+        $sales = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($sales as $sale) {
+            try {
+                $items = $this->db->prepare(
+                    'SELECT * FROM sale_items WHERE sale_id = ? AND business_id = ?'
+                );
+                $items->execute([$sale['id'], $businessId]);
+                $itemRows = $items->fetchAll(PDO::FETCH_ASSOC);
+
+                $result = $etims->submitInvoice($sale, $itemRows);
+
+                // Write KRA response back to the sale row
+                $this->db->prepare(
+                    "UPDATE sales
+                     SET etims_status = 'SUBMITTED',
+                         etims_rcpt_no = ?,
+                         etims_sign    = ?,
+                         updated_at    = UTC_TIMESTAMP()
+                     WHERE id = ? AND business_id = ?"
+                )->execute([
+                    $result['rcptNo'],
+                    $result['intrlData'],
+                    $sale['id'],
+                    $businessId,
+                ]);
+            } catch (RuntimeException $e) {
+                // Mark as FAILED; retry endpoint / cron will re-attempt
+                $this->db->prepare(
+                    "UPDATE sales
+                     SET etims_status = 'FAILED', updated_at = UTC_TIMESTAMP()
+                     WHERE id = ? AND business_id = ?"
+                )->execute([$sale['id'], $businessId]);
+
+                // Log to etims_invoices with error_message
+                $this->db->prepare(
+                    "INSERT INTO etims_invoices
+                     (business_id, sale_id, receipt_number, etims_status, error_message, retry_count)
+                     VALUES (?, ?, ?, 'FAILED', ?, 0)
+                     ON DUPLICATE KEY UPDATE
+                       etims_status   = 'FAILED',
+                       error_message  = VALUES(error_message),
+                       retry_count    = retry_count + 1,
+                       updated_at     = UTC_TIMESTAMP()"
+                )->execute([
+                    $businessId,
+                    $sale['id'],
+                    $sale['receipt_number'] ?? '',
+                    $e->getMessage(),
+                ]);
+
+                error_log("[eTIMS] Invoice submission failed for sale {$sale['id']}: " . $e->getMessage());
+            }
+        }
+    }
+
+    /**
+     * For each accepted product ID, register the item with KRA if not yet done.
+     * Non-fatal — a failed registration does not block the sync.
+     */
+    private function triggerEtimsProductRegistration(array $productIds, string $businessId): void
+    {
+        $credStmt = $this->db->prepare(
+            "SELECT 1 FROM etims_credentials
+             WHERE business_id = ? AND initialized = 1 LIMIT 1"
+        );
+        $credStmt->execute([$businessId]);
+        if (!$credStmt->fetchColumn()) return;
+
+        try {
+            $etims = new EtimsService($this->db, $businessId);
+        } catch (RuntimeException $e) {
+            error_log("[eTIMS] Cannot load credentials for {$businessId}: " . $e->getMessage());
+            return;
+        }
+
+        $ph   = implode(',', array_fill(0, count($productIds), '?'));
+        $stmt = $this->db->prepare(
+            "SELECT * FROM products
+             WHERE id IN ({$ph})
+               AND business_id = ?
+               AND (etims_registered = 0 OR etims_registered IS NULL)"
+        );
+        $stmt->execute(array_merge($productIds, [$businessId]));
+        $products = $stmt->fetchAll(PDO::FETCH_ASSOC);
+
+        foreach ($products as $product) {
+            try {
+                $etims->registerItem($product);
+            } catch (RuntimeException $e) {
+                // Non-fatal — the item can be registered on the next sync
+                error_log("[eTIMS] Item registration failed for product {$product['id']}: " . $e->getMessage());
+            }
+        }
+    }
+
+    // ── Business ID validation ────────────────────────────────────────────────
 
     private function requireBusinessId(array $payload): string
     {
